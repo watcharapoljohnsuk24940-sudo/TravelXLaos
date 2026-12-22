@@ -565,6 +565,1303 @@ footer {
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<!-- ส่วนที่ 2 เริ่มต่อจากตรงนี้ -->
+<script>
+// =====================================================
+// SECTION 1: SUPABASE CONFIGURATION
+// =====================================================
+
+const SUPABASE_URL = "https://hywwokybdusmgjrmaozh.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_-6FZUqft8s7BBkDu1UazWw_wO8L4jQ";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// =====================================================
+// SECTION 2: LOCAL DATA
+// =====================================================
+
+const STORAGE_KEY = "travel2027_luxury_data";
+
+const defaultTasks = [
+    { id: 1, title: "จองโรงแรม", completed: false },
+    { id: 2, title: "จองตั๋วเดินทาง", completed: false },
+    { id: 3, title: "ตรวจสอบเอกสารเดินทาง", completed: false },
+    { id: 4, title: "เตรียมเสื้อผ้า", completed: false },
+    { id: 5, title: "เตรียมเงินสดและบัตร", completed: false },
+    { id: 6, title: "ตรวจสอบประกันเดินทาง", completed: false },
+    { id: 7, title: "เตรียมโทรศัพท์และ Power Bank", completed: false },
+    { id: 8, title: "ตรวจสอบเส้นทางเดินทาง", completed: false },
+    { id: 9, title: "เตรียมอุปกรณ์ถ่ายภาพ", completed: false },
+    { id: 10, title: "ตรวจสอบสัมภาระก่อนออกเดินทาง", completed: false }
+];
+
+const defaultDocs = [
+    { id: 1, name: "บัตรประชาชน", note: "เอกสารประจำตัว" },
+    { id: 2, name: "หนังสือเดินทาง", note: "Passport" },
+    { id: 3, name: "ใบจองโรงแรม", note: "Hotel Booking" },
+    { id: 4, name: "ตั๋วเดินทาง", note: "Travel Ticket" },
+    { id: 5, name: "ประกันเดินทาง", note: "Travel Insurance" },
+    { id: 6, name: "เอกสารสำคัญอื่น ๆ", note: "Other Documents" }
+];
+
+let data = {
+    tasks: [],
+    documents: [],
+    expenses: [],
+    target: 10000
+};
+
+function loadLocalData() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+            const parsed = JSON.parse(saved);
+
+            data = {
+                tasks: Array.isArray(parsed.tasks)
+                    ? parsed.tasks
+                    : [...defaultTasks],
+
+                documents: Array.isArray(parsed.documents)
+                    ? parsed.documents
+                    : [...defaultDocs],
+
+                expenses: Array.isArray(parsed.expenses)
+                    ? parsed.expenses
+                    : [],
+
+                target: Number(parsed.target) || 10000
+            };
+        } else {
+            data = {
+                tasks: [...defaultTasks],
+                documents: [...defaultDocs],
+                expenses: [],
+                target: 10000
+            };
+        }
+    } catch (error) {
+        console.error("Local data error:", error);
+
+        data = {
+            tasks: [...defaultTasks],
+            documents: [...defaultDocs],
+            expenses: [],
+            target: 10000
+        };
+    }
+}
+
+function saveLocalData() {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(data)
+    );
+}
+
+loadLocalData();
+
+
+// =====================================================
+// SECTION 3: GLOBAL VARIABLES
+// =====================================================
+
+let map = null;
+let markers = [];
+let places = [];
+
+let checklistChannel = null;
+let placesChannel = null;
+let budgetChannel = null;
+
+let isLoadingChecklist = false;
+let isLoadingPlaces = false;
+let isLoadingBudget = false;
+
+
+// =====================================================
+// SECTION 4: COMMON FUNCTIONS
+// =====================================================
+
+function formatMoney(amount) {
+    return Number(amount || 0).toLocaleString("th-TH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function showMessage(message) {
+    alert(message);
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[char];
+    });
+}
+
+
+// =====================================================
+// SECTION 5: NAVIGATION
+// =====================================================
+
+function showSection(sectionId) {
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    const target = document.getElementById(sectionId);
+
+    if (target) {
+        target.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    const activeLink = document.querySelector(
+        `[data-section="${sectionId}"]`
+    );
+
+    if (activeLink) {
+        activeLink.classList.add("active");
+    }
+
+    if (sectionId === "mapSection" && map) {
+        setTimeout(() => map.invalidateSize(), 200);
+    }
+}
+
+
+// =====================================================
+// SECTION 6: SUPABASE CONNECTION STATUS
+// =====================================================
+
+async function checkSupabaseConnection() {
+    const statusElement = document.getElementById("supabaseStatus");
+
+    if (!statusElement) return;
+
+    try {
+        const { error } = await supabaseClient
+            .from("places")
+            .select("id")
+            .limit(1);
+
+        if (error) throw error;
+
+        statusElement.textContent = "● Connected to Supabase";
+        statusElement.style.color = "#16a34a";
+
+    } catch (error) {
+        console.error("Supabase connection error:", error);
+
+        statusElement.textContent = "● Connection Error";
+        statusElement.style.color = "#dc2626";
+    }
+}
+
+
+// =====================================================
+// SECTION 7: CHECKLIST - LOAD FROM SUPABASE
+// Table: checklist_tasks
+// Expected columns:
+// id, title, completed, created_at
+// =====================================================
+
+async function loadChecklist() {
+    if (isLoadingChecklist) return;
+
+    isLoadingChecklist = true;
+
+    try {
+        const { data: rows, error } = await supabaseClient
+            .from("checklist_tasks")
+            .select("*")
+            .order("id", { ascending: true });
+
+        if (error) throw error;
+
+        if (rows && rows.length > 0) {
+            data.tasks = rows.map(task => ({
+                id: task.id,
+                title: task.title,
+                completed: Boolean(task.completed)
+            }));
+
+        } else {
+            // Migrate default/local tasks only if the cloud table is empty.
+            const tasksToUpload = data.tasks.length > 0
+                ? data.tasks
+                : defaultTasks;
+
+            const { error: insertError } = await supabaseClient
+                .from("checklist_tasks")
+                .insert(
+                    tasksToUpload.map(task => ({
+                        title: task.title,
+                        completed: Boolean(task.completed)
+                    }))
+                );
+
+            if (insertError) throw insertError;
+
+            const { data: newRows, error: reloadError } =
+                await supabaseClient
+                    .from("checklist_tasks")
+                    .select("*")
+                    .order("id", { ascending: true });
+
+            if (reloadError) throw reloadError;
+
+            data.tasks = (newRows || []).map(task => ({
+                id: task.id,
+                title: task.title,
+                completed: Boolean(task.completed)
+            }));
+        }
+
+        saveLocalData();
+        renderChecklist();
+
+    } catch (error) {
+        console.error("Load checklist error:", error);
+
+        renderChecklist();
+
+    } finally {
+        isLoadingChecklist = false;
+    }
+}
+
+
+// =====================================================
+// SECTION 8: CHECKLIST - RENDER
+// =====================================================
+
+function renderChecklist() {
+    const container = document.getElementById("checklistItems");
+
+    if (!container) return;
+
+    if (!data.tasks.length) {
+        container.innerHTML = `
+            <p class="empty-state">
+                ยังไม่มีรายการ Checklist
+            </p>
+        `;
+        return;
+    }
+
+    container.innerHTML = data.tasks.map(task => `
+        <div class="checklist-item">
+            <label class="checklist-label">
+                <input
+                    type="checkbox"
+                    ${task.completed ? "checked" : ""}
+                    onchange="toggleTask(${Number(task.id)}, this.checked)"
+                >
+
+                <span class="${task.completed ? "completed" : ""}">
+                    ${escapeHTML(task.title)}
+                </span>
+            </label>
+
+            <button
+                class="delete-button"
+                onclick="deleteTask(${Number(task.id)})"
+                type="button"
+            >
+                Delete
+            </button>
+        </div>
+    `).join("");
+}
+
+
+// =====================================================
+// SECTION 9: CHECKLIST - ADD TASK
+// =====================================================
+
+async function addTask() {
+    const input = document.getElementById("newTask");
+
+    if (!input) return;
+
+    const title = input.value.trim();
+
+    if (!title) {
+        showMessage("กรุณากรอกชื่อรายการ");
+        return;
+    }
+
+    try {
+        const { error } = await supabaseClient
+            .from("checklist_tasks")
+            .insert({
+                title: title,
+                completed: false
+            });
+
+        if (error) throw error;
+
+        input.value = "";
+
+        await loadChecklist();
+
+    } catch (error) {
+        console.error("Add task error:", error);
+        showMessage("เพิ่มรายการไม่สำเร็จ: " + error.message);
+    }
+}
+
+
+// =====================================================
+// SECTION 10: CHECKLIST - TOGGLE TASK
+// =====================================================
+
+async function toggleTask(id, completed) {
+    try {
+        const { error } = await supabaseClient
+            .from("checklist_tasks")
+            .update({
+                completed: completed
+            })
+            .eq("id", id);
+
+        if (error) throw error;
+
+        const task = data.tasks.find(item => item.id === id);
+
+        if (task) {
+            task.completed = completed;
+        }
+
+        saveLocalData();
+        renderChecklist();
+
+    } catch (error) {
+        console.error("Toggle task error:", error);
+        showMessage("อัปเดต Checklist ไม่สำเร็จ");
+        await loadChecklist();
+    }
+}
+
+
+// =====================================================
+// SECTION 11: CHECKLIST - DELETE TASK
+// =====================================================
+
+async function deleteTask(id) {
+    if (!confirm("ต้องการลบรายการนี้หรือไม่?")) return;
+
+    try {
+        const { error } = await supabaseClient
+            .from("checklist_tasks")
+            .delete()
+            .eq("id", id);
+
+        if (error) throw error;
+
+        await loadChecklist();
+
+    } catch (error) {
+        console.error("Delete task error:", error);
+        showMessage("ลบรายการไม่สำเร็จ: " + error.message);
+    }
+}
+
+
+// =====================================================
+// SECTION 12: CHECKLIST - REALTIME
+// =====================================================
+
+function subscribeChecklistRealtime() {
+    if (checklistChannel) {
+        supabaseClient.removeChannel(checklistChannel);
+    }
+
+    checklistChannel = supabaseClient
+        .channel("travel2027-checklist")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "checklist_tasks"
+            },
+            async () => {
+                await loadChecklist();
+            }
+        )
+        .subscribe(status => {
+            console.log("Checklist Realtime:", status);
+        });
+}
+
+
+// =====================================================
+// END OF PART 2
+// Continue with PART 3
+// =====================================================
+
+  // =====================================================
+// SECTION 13: DOCUMENTS - LOCAL STORAGE
+// Documents are stored locally on this device.
+// =====================================================
+
+function renderDocuments() {
+    const container = document.getElementById("documentItems");
+
+    if (!container) return;
+
+    if (!data.documents.length) {
+        container.innerHTML = `
+            <p class="empty-state">ยังไม่มีเอกสาร</p>
+        `;
+        return;
+    }
+
+    container.innerHTML = data.documents.map(doc => `
+        <div class="document-item">
+            <div>
+                <strong>${escapeHTML(doc.name)}</strong>
+                <small>${escapeHTML(doc.note || "")}</small>
+            </div>
+
+            <button
+                class="delete-button"
+                onclick="deleteDocument(${Number(doc.id)})"
+                type="button"
+            >
+                Delete
+            </button>
+        </div>
+    `).join("");
+}
+
+function addDocument() {
+    const name = prompt("กรอกชื่อเอกสาร");
+
+    if (!name || !name.trim()) return;
+
+    const note = prompt("รายละเอียดเพิ่มเติม (ถ้ามี)") || "";
+
+    data.documents.push({
+        id: Date.now(),
+        name: name.trim(),
+        note: note.trim()
+    });
+
+    saveLocalData();
+    renderDocuments();
+}
+
+function deleteDocument(id) {
+    if (!confirm("ต้องการลบเอกสารนี้หรือไม่?")) return;
+
+    data.documents = data.documents.filter(doc => doc.id !== id);
+
+    saveLocalData();
+    renderDocuments();
+}
+
+
+// =====================================================
+// SECTION 14: DASHBOARD
+// =====================================================
+
+function renderDashboard() {
+    const completedTasks = data.tasks.filter(
+        task => task.completed
+    ).length;
+
+    const totalTasks = data.tasks.length;
+
+    const progress = totalTasks > 0
+        ? Math.round((completedTasks / totalTasks) * 100)
+        : 0;
+
+    const totalExpense = data.expenses.reduce(
+        (sum, expense) => sum + Number(expense.amount || 0),
+        0
+    );
+
+    const target = Number(data.target || 0);
+
+    const remaining = target - totalExpense;
+
+    const dashBudget = document.getElementById("dashBudget");
+    const dashProgress = document.getElementById("dashProgress");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+
+    if (dashBudget) {
+        dashBudget.textContent = formatMoney(totalExpense) + " ฿";
+    }
+
+    if (dashProgress) {
+        dashProgress.textContent = progress + "%";
+    }
+
+    if (progressBar) {
+        progressBar.style.width = progress + "%";
+    }
+
+    if (progressText) {
+        progressText.textContent =
+            `${completedTasks} / ${totalTasks} รายการ`;
+    }
+}
+
+
+// =====================================================
+// SECTION 15: BUDGET - LOAD FROM SUPABASE
+// Tables:
+// budget_expenses: id, name, amount, category
+// budget_settings: id, target, updated_at
+// =====================================================
+
+async function loadBudget() {
+    if (isLoadingBudget) return;
+
+    isLoadingBudget = true;
+
+    try {
+        const [
+            expensesResult,
+            settingsResult
+        ] = await Promise.all([
+            supabaseClient
+                .from("budget_expenses")
+                .select("*")
+                .order("id", { ascending: true }),
+
+            supabaseClient
+                .from("budget_settings")
+                .select("*")
+                .eq("id", 1)
+                .maybeSingle()
+        ]);
+
+        if (expensesResult.error) {
+            throw expensesResult.error;
+        }
+
+        if (settingsResult.error) {
+            throw settingsResult.error;
+        }
+
+        data.expenses = (expensesResult.data || []).map(expense => ({
+            id: expense.id,
+            name: expense.name,
+            amount: Number(expense.amount),
+            category: expense.category
+        }));
+
+        if (settingsResult.data) {
+            data.target = Number(settingsResult.data.target);
+        }
+
+        saveLocalData();
+
+        renderBudget();
+        renderDashboard();
+
+    } catch (error) {
+        console.error("Load budget error:", error);
+        console.warn(
+            "ตรวจสอบตาราง budget_expenses และ budget_settings ใน Supabase"
+        );
+
+    } finally {
+        isLoadingBudget = false;
+    }
+}
+
+
+// =====================================================
+// SECTION 16: BUDGET - RENDER
+// =====================================================
+
+function renderBudget() {
+    const totalExpense = data.expenses.reduce(
+        (sum, expense) => sum + Number(expense.amount || 0),
+        0
+    );
+
+    const remaining = Number(data.target) - totalExpense;
+
+    const targetInput = document.getElementById("budgetTarget");
+    const totalElement = document.getElementById("totalExpense");
+    const remainingElement = document.getElementById("remaining");
+    const listElement = document.getElementById("expenseList");
+
+    if (targetInput && document.activeElement !== targetInput) {
+        targetInput.value = data.target;
+    }
+
+    if (totalElement) {
+        totalElement.textContent = formatMoney(totalExpense) + " ฿";
+    }
+
+    if (remainingElement) {
+        remainingElement.textContent = formatMoney(remaining) + " ฿";
+
+        remainingElement.style.color = remaining < 0
+            ? "#dc2626"
+            : "#16a34a";
+    }
+
+    if (listElement) {
+        if (!data.expenses.length) {
+            listElement.innerHTML = `
+                <p class="empty-state">ยังไม่มีรายการค่าใช้จ่าย</p>
+            `;
+        } else {
+            listElement.innerHTML = data.expenses.map(expense => `
+                <div class="expense-item">
+                    <div>
+                        <strong>${escapeHTML(expense.name)}</strong>
+                        <small>${escapeHTML(expense.category || "ทั่วไป")}</small>
+                    </div>
+
+                    <div class="expense-right">
+                        <strong>${formatMoney(expense.amount)} ฿</strong>
+
+                        <button
+                            class="delete-button"
+                            onclick="deleteExpense(${Number(expense.id)})"
+                            type="button"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+    }
+}
+
+
+// =====================================================
+// SECTION 17: BUDGET - ADD EXPENSE
+// =====================================================
+
+async function addExpense() {
+    const nameInput = document.getElementById("expenseName");
+    const amountInput = document.getElementById("expenseAmount");
+    const categoryInput = document.getElementById("expenseCategory");
+
+    if (!nameInput || !amountInput) return;
+
+    const name = nameInput.value.trim();
+    const amount = Number(amountInput.value);
+    const category = categoryInput
+        ? categoryInput.value
+        : "ทั่วไป";
+
+    if (!name) {
+        showMessage("กรุณากรอกชื่อค่าใช้จ่าย");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        showMessage("กรุณากรอกจำนวนเงินให้ถูกต้อง");
+        return;
+    }
+
+    try {
+        const { error } = await supabaseClient
+            .from("budget_expenses")
+            .insert({
+                name: name,
+                amount: amount,
+                category: category
+            });
+
+        if (error) throw error;
+
+        nameInput.value = "";
+        amountInput.value = "";
+
+        await loadBudget();
+
+    } catch (error) {
+        console.error("Add expense error:", error);
+        showMessage("เพิ่มค่าใช้จ่ายไม่สำเร็จ: " + error.message);
+    }
+}
+
+
+// =====================================================
+// SECTION 18: BUDGET - DELETE EXPENSE
+// =====================================================
+
+async function deleteExpense(id) {
+    if (!confirm("ต้องการลบค่าใช้จ่ายนี้หรือไม่?")) return;
+
+    try {
+        const { error } = await supabaseClient
+            .from("budget_expenses")
+            .delete()
+            .eq("id", id);
+
+        if (error) throw error;
+
+        await loadBudget();
+
+    } catch (error) {
+        console.error("Delete expense error:", error);
+        showMessage("ลบค่าใช้จ่ายไม่สำเร็จ");
+    }
+}
+
+
+// =====================================================
+// SECTION 19: BUDGET - UPDATE TARGET
+// =====================================================
+
+async function updateBudgetTarget() {
+    const input = document.getElementById("budgetTarget");
+
+    if (!input) return;
+
+    const target = Number(input.value);
+
+    if (!Number.isFinite(target) || target < 0) {
+        showMessage("กรุณากรอกงบประมาณให้ถูกต้อง");
+        return;
+    }
+
+    try {
+        const { error } = await supabaseClient
+            .from("budget_settings")
+            .upsert({
+                id: 1,
+                target: target,
+                updated_at: new Date().toISOString()
+            }, {
+                onConflict: "id"
+            });
+
+        if (error) throw error;
+
+        data.target = target;
+
+        saveLocalData();
+        renderBudget();
+        renderDashboard();
+
+        showMessage("บันทึกงบประมาณเรียบร้อย");
+
+    } catch (error) {
+        console.error("Update budget target error:", error);
+        showMessage(
+            "บันทึกงบประมาณไม่สำเร็จ กรุณาตรวจสอบตาราง budget_settings"
+        );
+    }
+}
+
+
+// =====================================================
+// SECTION 20: BUDGET - REALTIME
+// =====================================================
+
+function subscribeBudgetRealtime() {
+    if (budgetChannel) {
+        supabaseClient.removeChannel(budgetChannel);
+    }
+
+    budgetChannel = supabaseClient
+        .channel("travel2027-budget")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "budget_expenses"
+            },
+            () => loadBudget()
+        )
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "budget_settings"
+            },
+            () => loadBudget()
+        )
+        .subscribe(status => {
+            console.log("Budget Realtime:", status);
+        });
+}
+
+
+// =====================================================
+// SECTION 21: MAP INITIALIZATION
+// =====================================================
+
+function initializeMap() {
+    const mapElement = document.getElementById("map");
+
+    if (!mapElement || map) return;
+
+    // Bangkok as the initial map center
+    map = L.map("map").setView(
+        [13.7563, 100.5018],
+        6
+    );
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }
+    ).addTo(map);
+}
+
+
+// =====================================================
+// SECTION 22: GOOGLE MAPS URL
+// =====================================================
+
+function openGoogleMaps(lat, lng) {
+    const url =
+        `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+
+// =====================================================
+// SECTION 23: LOAD PLACES FROM SUPABASE
+// Expected columns:
+// id, name, latitude, longitude, created_at
+// =====================================================
+
+async function loadPlaces() {
+    if (isLoadingPlaces) return;
+
+    isLoadingPlaces = true;
+
+    try {
+        const { data: rows, error } = await supabaseClient
+            .from("places")
+            .select("*")
+            .order("id", { ascending: true });
+
+        if (error) throw error;
+
+        places = rows || [];
+
+        renderPlaces();
+
+    } catch (error) {
+        console.error("Load places error:", error);
+
+    } finally {
+        isLoadingPlaces = false;
+    }
+}
+
+
+// =====================================================
+// SECTION 24: RENDER PLACES + MAP MARKERS
+// =====================================================
+
+function renderPlaces() {
+    const container = document.getElementById("places");
+
+    if (container) {
+        if (!places.length) {
+            container.innerHTML = `
+                <p class="empty-state">ยังไม่มีสถานที่ท่องเที่ยว</p>
+            `;
+        } else {
+            container.innerHTML = places.map(place => `
+                <div class="place-item">
+                    <div>
+                        <strong>${escapeHTML(place.name)}</strong>
+                        <small>
+                            ${Number(place.latitude).toFixed(6)},
+                            ${Number(place.longitude).toFixed(6)}
+                        </small>
+                    </div>
+
+                    <div class="place-actions">
+                        <button
+                            type="button"
+                            onclick="openGoogleMaps(
+                                ${Number(place.latitude)},
+                                ${Number(place.longitude)}
+                            )"
+                        >
+                            Navigate
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="editPlace(${Number(place.id)})"
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            class="delete-button"
+                            type="button"
+                            onclick="deletePlace(${Number(place.id)})"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+    }
+
+    if (!map) return;
+
+    markers.forEach(marker => map.removeLayer(marker));
+    markers = [];
+
+    places.forEach(place => {
+        const lat = Number(place.latitude);
+        const lng = Number(place.longitude);
+
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+        const marker = L.marker([lat, lng]).addTo(map);
+
+        marker.bindPopup(`
+            <strong>${escapeHTML(place.name)}</strong>
+            <br>
+            <button
+                onclick="openGoogleMaps(${lat}, ${lng})"
+            >
+                Navigate
+            </button>
+        `);
+
+        markers.push(marker);
+    });
+
+    if (markers.length === 1) {
+        map.setView(markers[0].getLatLng(), 13);
+    } else if (markers.length > 1) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.15));
+    }
+}
+
+
+// =====================================================
+// SECTION 25: ADD PLACE TO SUPABASE
+// =====================================================
+
+async function addPlace() {
+    const nameInput = document.getElementById("placeName");
+    const latInput = document.getElementById("placeLat");
+    const lngInput = document.getElementById("placeLng");
+
+    if (!nameInput || !latInput || !lngInput) return;
+
+    const name = nameInput.value.trim();
+    const latitude = Number(latInput.value);
+    const longitude = Number(lngInput.value);
+
+    if (!name) {
+        showMessage("กรุณากรอกชื่อสถานที่");
+        return;
+    }
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+    ) {
+        showMessage("กรุณาตรวจสอบพิกัด Latitude และ Longitude");
+        return;
+    }
+
+    try {
+        const { error } = await supabaseClient
+            .from("places")
+            .insert({
+                name: name,
+                latitude: latitude,
+                longitude: longitude
+            });
+
+        if (error) throw error;
+
+        nameInput.value = "";
+        latInput.value = "";
+        lngInput.value = "";
+
+        await loadPlaces();
+
+    } catch (error) {
+        console.error("Add place error:", error);
+        showMessage("เพิ่มสถานที่ไม่สำเร็จ: " + error.message);
+    }
+}
+
+
+// =====================================================
+// SECTION 26: EDIT PLACE
+// =====================================================
+
+async function editPlace(id) {
+    const place = places.find(item => item.id === id);
+
+    if (!place) return;
+
+    const newName = prompt("แก้ไขชื่อสถานที่", place.name);
+
+    if (newName === null) return;
+
+    if (!newName.trim()) {
+        showMessage("ชื่อสถานที่ห้ามว่าง");
+        return;
+    }
+
+    const newLat = prompt("Latitude", place.latitude);
+
+    if (newLat === null) return;
+
+    const newLng = prompt("Longitude", place.longitude);
+
+    if (newLng === null) return;
+
+    const latitude = Number(newLat);
+    const longitude = Number(newLng);
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+    ) {
+        showMessage("พิกัดไม่ถูกต้อง");
+        return;
+    }
+
+    try {
+        const { error } = await supabaseClient
+            .from("places")
+            .update({
+                name: newName.trim(),
+                latitude: latitude,
+                longitude: longitude
+            })
+            .eq("id", id);
+
+        if (error) throw error;
+
+        await loadPlaces();
+
+    } catch (error) {
+        console.error("Edit place error:", error);
+        showMessage("แก้ไขสถานที่ไม่สำเร็จ");
+    }
+}
+
+
+// =====================================================
+// SECTION 27: DELETE PLACE
+// =====================================================
+
+async function deletePlace(id) {
+    if (!confirm("ต้องการลบสถานที่นี้หรือไม่?")) return;
+
+    try {
+        const { error } = await supabaseClient
+            .from("places")
+            .delete()
+            .eq("id", id);
+
+        if (error) throw error;
+
+        await loadPlaces();
+
+    } catch (error) {
+        console.error("Delete place error:", error);
+        showMessage("ลบสถานที่ไม่สำเร็จ");
+    }
+}
+
+
+// =====================================================
+// SECTION 28: PLACES REALTIME
+// =====================================================
+
+function subscribePlacesRealtime() {
+    if (placesChannel) {
+        supabaseClient.removeChannel(placesChannel);
+    }
+
+    placesChannel = supabaseClient
+        .channel("travel2027-places")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "places"
+            },
+            () => loadPlaces()
+        )
+        .subscribe(status => {
+            console.log("Places Realtime:", status);
+        });
+}
+
+
+// =====================================================
+// END OF PART 3
+// Continue with PART 4
+// =====================================================
+  // =====================================================
+// SECTION 29: INITIALIZE APPLICATION
+// =====================================================
+
+async function initializeApplication() {
+    console.log("Travel 2027 Initializing...");
+
+    // 1. Initialize map
+    initializeMap();
+
+    // 2. Render local data first
+    renderChecklist();
+    renderDocuments();
+    renderBudget();
+    renderDashboard();
+
+    // 3. Check Supabase connection
+    await checkSupabaseConnection();
+
+    // 4. Load cloud data
+    await Promise.all([
+        loadChecklist(),
+        loadBudget(),
+        loadPlaces()
+    ]);
+
+    // 5. Subscribe Realtime
+    subscribeChecklistRealtime();
+    subscribeBudgetRealtime();
+    subscribePlacesRealtime();
+
+    // 6. Render all data again
+    renderChecklist();
+    renderDocuments();
+    renderBudget();
+    renderDashboard();
+    renderPlaces();
+
+    console.log("Travel 2027 Ready!");
+}
+
+
+// =====================================================
+// SECTION 30: EVENT LISTENERS
+// =====================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    // Navigation
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+
+            const sectionId = link.dataset.section;
+
+            if (sectionId) {
+                showSection(sectionId);
+            }
+        });
+    });
+
+    // Add checklist task
+    const newTaskInput = document.getElementById("newTask");
+
+    if (newTaskInput) {
+        newTaskInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                addTask();
+            }
+        });
+    }
+
+    // Add place button
+    const addPlaceButton = document.getElementById("addPlaceButton");
+
+    if (addPlaceButton) {
+        addPlaceButton.addEventListener("click", addPlace);
+    }
+
+    // Initialize application
+    initializeApplication();
+
+});
+
+
+// =====================================================
+// SECTION 31: PWA SERVICE WORKER
+// =====================================================
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", async () => {
+
+        try {
+            const registration = await navigator.serviceWorker.register(
+                "./service-worker.js"
+            );
+
+            console.log(
+                "Service Worker registered:",
+                registration.scope
+            );
+
+        } catch (error) {
+            console.error(
+                "Service Worker registration failed:",
+                error
+            );
+        }
+
+    });
+
+}
+
+
+// =====================================================
+// END OF JAVASCRIPT
+// =====================================================
+</script>
+
 </body>
 </html>
