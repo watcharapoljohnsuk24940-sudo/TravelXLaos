@@ -683,7 +683,10 @@ data.target = data.target ?? 10000;
 /* =========================================
    3. GLOBAL VARIABLES
 ========================================= */
-
+let checklistChannel = null;
+let checklistLoading = false;
+let checklistReloadPending = false;
+  
 let map = null;
 let markers = [];
 let placesChannel = null;
@@ -863,9 +866,105 @@ document.querySelectorAll("nav button").forEach(button => {
 
 
 /* =========================================
-   10. CHECKLIST
+   10. CHECKLIST - SUPABASE REALTIME
 ========================================= */
 
+// โหลด Checklist จาก Supabase
+async function loadTasksFromSupabase() {
+
+  if (checklistLoading) {
+    checklistReloadPending = true;
+    return;
+  }
+
+  checklistLoading = true;
+
+  try {
+
+    do {
+
+      checklistReloadPending = false;
+
+      const { data: tasks, error } = await supabaseClient
+        .from("checklist_tasks")
+        .select("id, name, done")
+        .order("id", { ascending: true });
+
+      if (error) throw error;
+
+      // ถ้าฐานข้อมูลยังว่าง ให้นำ Checklist เดิมจากเครื่องนี้ไปบันทึก
+      if ((!tasks || tasks.length === 0) && data.tasks.length > 0) {
+
+        const oldTasks = data.tasks.map(task => ({
+          name: task.name,
+          done: Boolean(task.done)
+        }));
+
+        const { error: insertError } = await supabaseClient
+          .from("checklist_tasks")
+          .insert(oldTasks);
+
+        if (insertError) throw insertError;
+
+        checklistReloadPending = true;
+        continue;
+      }
+
+      data.tasks = tasks || [];
+
+      renderTasks();
+      save();
+
+      console.log("Checklist loaded:", data.tasks);
+
+    } while (checklistReloadPending);
+
+  } catch (error) {
+
+    console.error("Checklist load failed:", error);
+
+    alert("โหลด Checklist ไม่สำเร็จ:\n" + error.message);
+
+  } finally {
+
+    checklistLoading = false;
+
+  }
+}
+
+
+// เปิด Realtime สำหรับ Checklist
+function subscribeChecklistRealtime() {
+
+  if (checklistChannel) return;
+
+  checklistChannel = supabaseClient
+    .channel("travel-2027-checklist")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "checklist_tasks"
+      },
+      async (payload) => {
+
+        console.log("Checklist Realtime:", payload.eventType);
+
+        await loadTasksFromSupabase();
+
+      }
+    )
+    .subscribe((status) => {
+
+      console.log("Checklist Realtime status:", status);
+
+    });
+
+}
+
+
+// แสดงรายการ Checklist
 function renderTasks() {
 
   const el = document.getElementById("checklistItems");
@@ -883,12 +982,35 @@ function renderTasks() {
     checkbox.type = "checkbox";
     checkbox.checked = task.done;
 
-    checkbox.addEventListener("change", () => {
+    checkbox.addEventListener("change", async () => {
 
-      task.done = checkbox.checked;
+      const newDone = checkbox.checked;
 
-      save();
-      renderTasks();
+      checkbox.disabled = true;
+
+      try {
+
+        const { error } = await supabaseClient
+          .from("checklist_tasks")
+          .update({ done: newDone })
+          .eq("id", task.id);
+
+        if (error) throw error;
+
+        task.done = newDone;
+
+        save();
+        renderTasks();
+
+      } catch (error) {
+
+        console.error("Checklist update failed:", error);
+
+        alert("บันทึกสถานะไม่สำเร็จ:\n" + error.message);
+
+        await loadTasksFromSupabase();
+
+      }
 
     });
 
@@ -902,12 +1024,34 @@ function renderTasks() {
     del.textContent = "×";
     del.setAttribute("aria-label", "ลบ " + task.name);
 
-    del.onclick = () => {
+    del.onclick = async () => {
 
-      data.tasks = data.tasks.filter(t => t.id !== task.id);
+      if (!confirm("ต้องการลบรายการ " + task.name + " ใช่หรือไม่?")) {
+        return;
+      }
 
-      save();
-      renderTasks();
+      del.disabled = true;
+
+      try {
+
+        const { error } = await supabaseClient
+          .from("checklist_tasks")
+          .delete()
+          .eq("id", task.id);
+
+        if (error) throw error;
+
+        await loadTasksFromSupabase();
+
+      } catch (error) {
+
+        console.error("Checklist delete failed:", error);
+
+        alert("ลบรายการไม่สำเร็จ:\n" + error.message);
+
+        del.disabled = false;
+
+      }
 
     };
 
@@ -922,7 +1066,8 @@ function renderTasks() {
 }
 
 
-function addTask() {
+// เพิ่มรายการ Checklist
+async function addTask() {
 
   const input = document.getElementById("newTask");
 
@@ -933,16 +1078,30 @@ function addTask() {
     return;
   }
 
-  data.tasks.push({
-    id:Date.now(),
-    name,
-    done:false
-  });
+  try {
 
-  input.value = "";
+    const { error } = await supabaseClient
+      .from("checklist_tasks")
+      .insert([
+        {
+          name: name,
+          done: false
+        }
+      ]);
 
-  save();
-  renderTasks();
+    if (error) throw error;
+
+    input.value = "";
+
+    await loadTasksFromSupabase();
+
+  } catch (error) {
+
+    console.error("Checklist insert failed:", error);
+
+    alert("เพิ่มรายการไม่สำเร็จ:\n" + error.message);
+
+  }
 
 }
 
@@ -1498,10 +1657,16 @@ renderDocs();
 renderExpenses();
 updateDashboard();
 
+// โหลด Checklist จาก Supabase
+loadTasksFromSupabase();
+
+// เปิด Realtime Checklist
+subscribeChecklistRealtime();
+
 // โหลดข้อมูลแผนที่จาก Supabase
 loadPlacesFromSupabase();
 
-// เปิดใช้งาน Realtime
+// เปิด Realtime Map
 subscribePlacesRealtime();
 
 </script>
