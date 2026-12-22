@@ -187,14 +187,14 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
   <div class="grid">
     <div class="card">
       <small>งบประมาณเป้าหมาย (บาท)</small>
-      <input id="budgetTarget" type="number" value="15000" onchange="saveBudget()">
+      <input id="budgetTarget" type="number" value="10000" onchange="saveBudget()">
     </div>
     <div class="card">
       <small>TOTAL EXPENSES</small>
       <div class="metric" id="totalExpense">฿0</div>
     </div>
     <div class="card">
-      <small>REMAINING</small>
+      <small>งบประมาณคงเหลือ</small></small>
       <div class="metric gold" id="remaining">฿10,000</div>
     </div>
   </div>
@@ -419,30 +419,62 @@ function initMap(){
     document.getElementById("placeName").focus();
   });
 }
+
 function renderPlaces(){
   if(!map)return;
+
   markers.forEach(marker=>map.removeLayer(marker));
   markers=[];
-  const list=document.getElementById("places");list.innerHTML="";
+
+  const list=document.getElementById("places");
+  list.innerHTML="";
+
   data.places.forEach((place,index)=>{
+
     const marker=L.marker([place.lat,place.lng]).addTo(map);
-    marker.bindPopup(
-      "<b>"+escapeHtml(place.name)+"</b><br><a target='_blank' rel='noopener' href='"+googleMapsUrl(place)+"'>เปิด Google Maps นำทาง</a>"
-    );
+
+    marker.bindPopup(`
+      <b>${escapeHtml(place.name)}</b><br>
+      <a target="_blank" rel="noopener"
+         href="${googleMapsUrl(place)}">
+         เปิด Google Maps นำทาง
+      </a>
+    `);
+
     markers.push(marker);
 
-    const row=document.createElement("div");row.className="item";
-    const name=document.createElement("span");name.textContent=place.name;
-    const view=document.createElement("button");view.className="secondary";view.textContent="ดูแผนที่";
-    view.onclick=()=>{map.setView([place.lat,place.lng],15);marker.openPopup()};
-    const nav=document.createElement("button");nav.className="primary";nav.textContent="นำทาง";
-    nav.onclick=()=>window.open(googleMapsUrl(place),"_blank","noopener");
-    row.append(name,view,nav);
-    if(place.custom){
-      const del=document.createElement("button");del.className="danger";del.textContent="ลบ";
-      del.onclick=()=>{data.places.splice(index,1);save();renderPlaces()};
-      row.append(del);
-    }
+    const row=document.createElement("div");
+    row.className="item";
+
+    const name=document.createElement("span");
+    name.textContent=place.name;
+
+    const view=document.createElement("button");
+    view.className="secondary";
+    view.textContent="ดูแผนที่";
+    view.onclick=()=>{
+      map.setView([place.lat,place.lng],15);
+      marker.openPopup();
+    };
+
+    const edit=document.createElement("button");
+    edit.className="secondary";
+    edit.textContent="แก้ไข";
+    edit.onclick=()=>editPlace(index);
+
+    const nav=document.createElement("button");
+    nav.className="primary";
+    nav.textContent="นำทาง";
+    nav.onclick=()=>{
+      window.open(googleMapsUrl(place),"_blank","noopener");
+    };
+
+    const del=document.createElement("button");
+    del.className="danger";
+    del.textContent="ลบ";
+    del.onclick=()=>deletePlace(index);
+
+    row.append(name,view,edit,nav,del);
     list.append(row);
   });
 }
