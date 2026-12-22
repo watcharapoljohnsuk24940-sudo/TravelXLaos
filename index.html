@@ -7,8 +7,10 @@
 <title>Travel 2027 | Luxury Travel Planner</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#101b32">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Travel 2027">
@@ -498,12 +500,20 @@ renderDocs();
 renderExpenses();
 updateDashboard();
 </script>
+  
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js");
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(registration => {
+        console.log("PWA Service Worker ready:", registration.scope);
+      })
+      .catch(error => {
+        console.error("Service Worker error:", error);
+      });
   });
 }
 </script>
+  
 </body>
 </html>
