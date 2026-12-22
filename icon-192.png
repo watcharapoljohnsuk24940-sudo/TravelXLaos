@@ -1,0 +1,10 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#101b32"></rect>
+  <rect x="22" y="22" width="468" height="468" rx="85" fill="none" stroke="#c9a96e" stroke-width="5"></rect>
+  <circle cx="256" cy="205" r="105" fill="none" stroke="#c9a96e" stroke-width="5"></circle>
+  <path d="M256 115 L278 193 L350 230 L278 225
+           L256 290 L234 225 L162 230 L234 193 Z" fill="#c9a96e"></path>
+  <text x="256" y="365" text-anchor="middle" font-family="Georgia,serif" font-size="58" fill="#c9a96e" letter-spacing="5">TRAVEL</text>
+  <text x="256" y="415" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" fill="#ffffff" letter-spacing="12">2027</text>
+</svg>
