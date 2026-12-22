@@ -478,6 +478,65 @@ function renderPlaces(){
     list.append(row);
   });
 }
+  function editPlace(index){
+
+  const place=data.places[index];
+
+  const name=prompt("แก้ไขชื่อสถานที่:",place.name);
+  if(name===null)return;
+
+  const newName=name.trim();
+  if(!newName){
+    alert("กรุณากรอกชื่อสถานที่");
+    return;
+  }
+
+  const latInput=prompt("แก้ไข Latitude:",place.lat);
+  if(latInput===null)return;
+
+  const lngInput=prompt("แก้ไข Longitude:",place.lng);
+  if(lngInput===null)return;
+
+  const lat=Number(latInput);
+  const lng=Number(lngInput);
+
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||
+     lat < -90||lat > 90||lng < -180||lng > 180){
+    alert("พิกัดไม่ถูกต้อง");
+    return;
+  }
+
+  data.places[index]={
+    ...place,
+    name:newName,
+    lat,
+    lng
+  };
+
+  save();
+  renderPlaces();
+
+  alert("แก้ไขสถานที่เรียบร้อยแล้ว");
+}
+  
+function deletePlace(index){
+
+  const place=data.places[index];
+
+  const confirmDelete=confirm(
+    "ต้องการลบสถานที่ "+place.name+" ใช่หรือไม่?"
+  );
+
+  if(!confirmDelete)return;
+
+  data.places.splice(index,1);
+
+  save();
+  renderPlaces();
+
+  alert("ลบสถานที่เรียบร้อยแล้ว");
+}
+
 function googleMapsUrl(place){
   return "https://www.google.com/maps/dir/?api=1&destination="+
     encodeURIComponent(place.lat+","+place.lng);
