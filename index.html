@@ -1,16 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ทริปไปเที่ยวลาว 2027</title>
+<title>Travel 2027 - Bangkok to Vientiane</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101b32">
 
+<meta name="theme-color" content="#101b32">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Travel 2027">
@@ -26,80 +25,312 @@
   --green:#4e9277;
   --red:#b85c5c;
 }
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--cream);color:#26334a;
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--cream);
+  color:#26334a;
   font-family:Arial,"Tahoma",sans-serif;
 }
-header{
+
+header {
   background:linear-gradient(120deg,#101b32,#233958);
-  color:white;padding:28px 5%;
+  color:white;
+  padding:28px 5%;
   border-bottom:3px solid var(--gold);
 }
-.brand{color:var(--gold);letter-spacing:4px;font-size:12px}
-header h1{font-family:Georgia,serif;font-weight:normal;margin:12px 0 5px;font-size:32px}
-header p{color:#c6cfdb;margin:0;font-size:14px}
-.container{max-width:1200px;margin:auto;padding:25px 20px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-nav button{
-  border:1px solid #d8d2c7;background:white;color:#526078;
-  padding:11px 16px;border-radius:7px;cursor:pointer;
+
+.brand {
+  color:var(--gold);
+  letter-spacing:4px;
+  font-size:12px;
 }
-nav button.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
-.panel{display:none}
-.panel.active{display:block}
-.section-title{font-family:Georgia,serif;font-size:25px;color:var(--navy);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
-.card{
-  background:white;border:1px solid #e8e2d8;border-radius:12px;
-  padding:20px;box-shadow:0 4px 15px #1727430b;
+
+header h1 {
+  font-family:Georgia,serif;
+  font-weight:normal;
+  margin:12px 0 5px;
+  font-size:32px;
 }
-.card small{color:var(--muted)}
-.metric{font-family:Georgia,serif;font-size:29px;color:var(--navy);margin:10px 0}
-.gold{color:#ad8950}
-.progress{height:9px;background:#e9e5dc;border-radius:10px;overflow:hidden;margin:12px 0}
-.progress div{height:100%;background:var(--gold);width:0;transition:.3s}
-button.primary,.primary{
-  background:var(--navy);color:white;border:0;padding:11px 16px;
-  border-radius:7px;cursor:pointer;
+
+header p {
+  color:#c6cfdb;
+  margin:0;
+  font-size:14px;
 }
-button.secondary{background:#eee9df;color:var(--navy);border:0;padding:10px 14px;border-radius:7px;cursor:pointer}
-button.danger{background:#f7e8e6;color:var(--red);border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
-input,select,textarea{
-  width:100%;padding:11px;border:1px solid #ddd6ca;border-radius:7px;
-  margin:6px 0 12px;font:inherit;background:white;
+
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:25px 20px;
 }
-label{font-size:13px;color:#69758a}
-.row{display:flex;gap:10px;align-items:center}
-.row>*{flex:1}
-.item{
-  display:flex;align-items:center;gap:12px;padding:13px 0;
+
+nav {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+nav button {
+  border:1px solid #d8d2c7;
+  background:white;
+  color:#526078;
+  padding:11px 16px;
+  border-radius:7px;
+  cursor:pointer;
+}
+
+nav button.active {
+  background:var(--navy);
+  color:var(--gold);
+  border-color:var(--navy);
+}
+
+.panel { display:none; }
+.panel.active { display:block; }
+
+.section-title {
+  font-family:Georgia,serif;
+  font-size:25px;
+  color:var(--navy);
+  margin:0 0 18px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px;
+}
+
+.card {
+  background:white;
+  border:1px solid #e8e2d8;
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 4px 15px #1727430b;
+}
+
+.card small { color:var(--muted); }
+
+.metric {
+  font-family:Georgia,serif;
+  font-size:29px;
+  color:var(--navy);
+  margin:10px 0;
+}
+
+.gold { color:#ad8950; }
+
+.progress {
+  height:9px;
+  background:#e9e5dc;
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0;
+}
+
+.progress div {
+  height:100%;
+  background:var(--gold);
+  width:0;
+  transition:.3s;
+}
+
+button.primary,
+.primary {
+  background:var(--navy);
+  color:white;
+  border:0;
+  padding:11px 16px;
+  border-radius:7px;
+  cursor:pointer;
+}
+
+button.secondary {
+  background:#eee9df;
+  color:var(--navy);
+  border:0;
+  padding:10px 14px;
+  border-radius:7px;
+  cursor:pointer;
+}
+
+button.danger {
+  background:#f7e8e6;
+  color:var(--red);
+  border:0;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+input,select,textarea {
+  width:100%;
+  padding:11px;
+  border:1px solid #ddd6ca;
+  border-radius:7px;
+  margin:6px 0 12px;
+  font:inherit;
+  background:white;
+}
+
+label {
+  font-size:13px;
+  color:#69758a;
+}
+
+.row {
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.row>* { flex:1; }
+
+.item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 0;
   border-bottom:1px solid #eee9e1;
 }
-.item input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--gold)}
-.item.done span{text-decoration:line-through;color:#9aa1ad}
-.tag{font-size:11px;background:#f2eadb;color:#997846;padding:5px 8px;border-radius:20px}
-.day{margin:15px 0;padding:18px;border-left:3px solid var(--gold);background:white;border-radius:5px}
-.day h3{margin:0 0 12px;color:var(--navy)}
-#map{height:480px;border-radius:12px;z-index:1}
-.map-note{font-size:12px;color:var(--muted);margin:10px 0}
-table{width:100%;border-collapse:collapse;background:white}
-td,th{padding:12px;text-align:left;border-bottom:1px solid #eee9e1;font-size:13px}
-th{color:#8a7048}
-.amount{font-weight:bold;color:var(--navy)}
-footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
-.hidden{display:none}
-@media(max-width:600px){
- header h1{font-size:25px}
- .container{padding:18px 13px}
- nav button{flex:1 1 28%;font-size:12px;padding:10px 5px}
- #map{height:390px}
- .row{display:block}
+
+.item input[type=checkbox] {
+  width:18px;
+  height:18px;
+  margin:0;
+  accent-color:var(--gold);
+  flex-shrink:0;
+}
+
+.item.done span {
+  text-decoration:line-through;
+  color:#9aa1ad;
+}
+
+.tag {
+  font-size:11px;
+  background:#f2eadb;
+  color:#997846;
+  padding:5px 8px;
+  border-radius:20px;
+}
+
+.day {
+  margin:15px 0;
+  padding:18px;
+  border-left:3px solid var(--gold);
+  background:white;
+  border-radius:5px;
+}
+
+.day h3 {
+  margin:0 0 12px;
+  color:var(--navy);
+}
+
+#map {
+  height:480px;
+  border-radius:12px;
+  z-index:1;
+}
+
+.map-note {
+  font-size:12px;
+  color:var(--muted);
+  margin:10px 0;
+}
+
+#places .item {
+  flex-wrap:wrap;
+}
+
+#places .item span {
+  flex:1 1 100%;
+  font-weight:bold;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+}
+
+td,th {
+  padding:12px;
+  text-align:left;
+  border-bottom:1px solid #eee9e1;
+  font-size:13px;
+}
+
+th { color:#8a7048; }
+
+.amount {
+  font-weight:bold;
+  color:var(--navy);
+}
+
+footer {
+  text-align:center;
+  padding:25px;
+  color:#9299a5;
+  font-size:12px;
+}
+
+.status {
+  display:inline-block;
+  font-size:12px;
+  padding:6px 10px;
+  border-radius:20px;
+  background:#eee9df;
+  color:#526078;
+  margin-bottom:12px;
+}
+
+.status.online {
+  background:#e4f2eb;
+  color:#347455;
+}
+
+.status.offline {
+  background:#f7e8e6;
+  color:#a34848;
+}
+
+@media(max-width:600px) {
+  header h1 { font-size:25px; }
+
+  .container { padding:18px 13px; }
+
+  nav button {
+    flex:1 1 28%;
+    font-size:12px;
+    padding:10px 5px;
+  }
+
+  #map { height:390px; }
+
+  .row { display:block; }
+
+  #places .item button {
+    flex:1;
+  }
 }
 </style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
+
 <header>
   <div class="brand">LUXURY TRAVEL COLLECTION · 2027</div>
   <h1>Bangkok to Vientiane</h1>
@@ -107,6 +338,7 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
 </header>
 
 <main class="container">
+
 <nav id="navigation">
   <button class="active" data-tab="dashboard">ภาพรวม</button>
   <button data-tab="checklist">เช็คลิสต์</button>
@@ -118,144 +350,284 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
 
 <!-- DASHBOARD -->
 <section id="dashboard" class="panel active">
+
   <h2 class="section-title">ภาพรวมการเดินทางของคุณ</h2>
+
   <div class="grid">
+
     <div class="card">
       <small>วันที่เดินทาง</small>
       <div class="metric">17–20 <span style="font-size:16px">มีนาคม</span></div>
       <small>Wednesday – Saturday, 2027</small>
     </div>
+
     <div class="card">
       <small>ปลายทาง</small>
       <div class="metric">Vientiane</div>
       <small>ลาว</small>
     </div>
+
     <div class="card">
       <small>งบประมาณเป้าหมาย</small>
       <div class="metric" id="dashBudget">฿10,000</div>
       <small>งบประมาณการเดินทางที่วางแผนไว้</small>
     </div>
+
     <div class="card">
       <small>การตรวจสอบรายการให้เสร็จสมบูรณ์</small>
       <div class="metric" id="dashProgress">0%</div>
-      <div class="progress"><div id="progressBar"></div></div>
+      <div class="progress">
+        <div id="progressBar"></div>
+      </div>
       <small id="progressText">0 of 0 completed</small>
     </div>
+
   </div>
 
   <div class="card" style="margin-top:18px">
     <h3 style="color:var(--navy)">การเดินทางของคุณ</h3>
+
     <div class="row">
-      <div><small>การออกเดินทาง</small><p><b>กรุงเทพฯ</b><br>17 มีนาคม</p></div>
-      <div><small>ปลายทาง</small><p><b>Khamsavath Station</b><br>29 July</p></div>
-      <div><small>กลับ</small><p><b>กรุงเทพฯ</b><br>20 มีนาคม</p></div>
+      <div>
+        <small>การออกเดินทาง</small>
+        <p><b>กรุงเทพฯ</b><br>17 มีนาคม</p>
+      </div>
+
+      <div>
+        <small>ปลายทาง</small>
+        <p><b>Khamsavath Station</b><br>เวียงจันทน์</p>
+      </div>
+
+      <div>
+        <small>กลับ</small>
+        <p><b>กรุงเทพฯ</b><br>20 มีนาคม</p>
+      </div>
     </div>
-    <p class="map-note">ตัวอย่างกำหนดการรถไฟ โปรดตรวจสอบตารางและเวลาเดินรถจริงก่อนจอง</p>
+
+    <p class="map-note">
+      โปรดตรวจสอบตารางและเวลาเดินรถจริงก่อนจอง
+    </p>
   </div>
+
 </section>
 
 <!-- CHECKLIST -->
 <section id="checklist" class="panel">
+
   <h2 class="section-title">รายการตรวจสอบ</h2>
+
   <div class="card">
+
     <div class="row">
       <input id="newTask" placeholder="เพิ่มรายการที่ต้องเตรียม...">
       <button class="primary" onclick="addTask()">+ Add</button>
     </div>
+
     <div id="checklistItems"></div>
+
   </div>
 </section>
 
 <!-- ITINERARY -->
 <section id="itinerary" class="panel">
+
   <h2 class="section-title">กำหนดการเดินทาง</h2>
+
   <div class="day">
-    <h3>DAY 01 · 28 JULY · DEPARTURE</h3>
-    <p>21:25 — ออกเดินทางจากกรุงเทพฯ โดยรถไฟ</p>
-    <span class="tag">Overnight Train</span>
+    <h3>DAY 01 · 17 MARCH · DEPARTURE</h3>
+    <p>ออกเดินทางจากกรุงเทพฯ มุ่งหน้าสู่เวียงจันทน์</p>
+    <span class="tag">Departure</span>
   </div>
+
   <div class="day">
-    <h3>01 AUGUST · ARRIVAL IN BANGKOK</h3>
-    <p>07:20 — ถึงกรุงเทพฯ ตามกำหนดการตัวอย่าง</p>
+    <h3>DAY 02 · 18 MARCH · VIENTIANE</h3>
+    <p>เดินทางถึงเวียงจันทน์และเที่ยวชมสถานที่ต่าง ๆ</p>
+    <span class="tag">Explore Laos</span>
   </div>
-  <p class="map-note">เวลาและสถานที่เป็นแผนตัวอย่าง สามารถแก้ไขให้ตรงกับการเดินทางจริงได้</p>
+
+  <div class="day">
+    <h3>DAY 03 · 19 MARCH · VIENTIANE</h3>
+    <p>เที่ยวชมสถานที่และทำกิจกรรมตามแผน</p>
+    <span class="tag">Travel Day</span>
+  </div>
+
+  <div class="day">
+    <h3>DAY 04 · 20 MARCH · RETURN</h3>
+    <p>เดินทางกลับกรุงเทพฯ</p>
+    <span class="tag">Return</span>
+  </div>
+
+  <p class="map-note">
+    กำหนดการนี้เป็นแผนเบื้องต้น สามารถปรับเวลาและสถานที่ให้ตรงกับการเดินทางจริงได้
+  </p>
+
 </section>
 
 <!-- BUDGET -->
 <section id="budget" class="panel">
+
   <h2 class="section-title">งบประมาณ</h2>
+
   <div class="grid">
+
     <div class="card">
       <small>งบประมาณเป้าหมาย (บาท)</small>
-      <input id="budgetTarget" type="number" value="10000" onchange="saveBudget()">
+      <input id="budgetTarget" type="number" min="0" value="10000" onchange="saveBudget()">
     </div>
+
     <div class="card">
       <small>TOTAL EXPENSES</small>
       <div class="metric" id="totalExpense">฿0</div>
     </div>
+
     <div class="card">
-      <small>งบประมาณคงเหลือ</small></small>
+      <small>งบประมาณคงเหลือ</small>
       <div class="metric gold" id="remaining">฿10,000</div>
     </div>
+
   </div>
+
   <div class="card" style="margin-top:16px">
+
     <h3>Add Expense</h3>
+
     <label for="expenseName">รายการ</label>
     <input id="expenseName" placeholder="เช่น ค่าโรงแรม">
+
     <div class="row">
-      <div><label for="expenseAmount">จำนวนเงิน (บาท)</label><input id="expenseAmount" type="number" min="0" placeholder="0"></div>
-      <div><label for="expenseCategory">หมวดหมู่</label>
+
+      <div>
+        <label for="expenseAmount">จำนวนเงิน (บาท)</label>
+        <input id="expenseAmount" type="number" min="0" placeholder="0">
+      </div>
+
+      <div>
+        <label for="expenseCategory">หมวดหมู่</label>
         <select id="expenseCategory">
-          <option>ขนส่ง</option><option>โรงแรม</option><option>อาหาร</option>
-          <option>ช็อปปิ้ง/ร้านค้า</option><option>กิจกรรม</option><option>อื่นๆ</option>
+          <option>ขนส่ง</option>
+          <option>โรงแรม</option>
+          <option>อาหาร</option>
+          <option>ช็อปปิ้ง/ร้านค้า</option>
+          <option>กิจกรรม</option>
+          <option>อื่นๆ</option>
         </select>
       </div>
+
     </div>
+
     <button class="primary" onclick="addExpense()">+ เพิ่มค่าใช้จ่าย</button>
+
   </div>
+
   <div class="card" style="margin-top:16px;overflow:auto">
+
     <h3>ประวัติค่าใช้จ่าย</h3>
+
     <table>
-      <thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>จำนวน</th><th></th></tr></thead>
+      <thead>
+        <tr>
+          <th>รายการ</th>
+          <th>หมวดหมู่</th>
+          <th>จำนวน</th>
+          <th></th>
+        </tr>
+      </thead>
+
       <tbody id="expenseList"></tbody>
     </table>
+
   </div>
+
 </section>
 
 <!-- DOCUMENTS -->
 <section id="documents" class="panel">
+
   <h2 class="section-title">เช็คลิสต์เอกสารที่ต้องเตรียม</h2>
+
   <div class="card">
-    <p class="map-note">ทำเครื่องหมายเมื่อเตรียมเอกสารเรียบร้อยแล้ว ไม่ควรบันทึกเลขหนังสือเดินทางหรือข้อมูลลับลงในแอปนี้</p>
+
+    <p class="map-note">
+      ทำเครื่องหมายเมื่อเตรียมเอกสารเรียบร้อยแล้ว
+      ไม่ควรบันทึกเลขหนังสือเดินทางหรือข้อมูลลับลงในแอปนี้
+    </p>
+
     <div id="documentItems"></div>
+
   </div>
+
 </section>
 
 <!-- MAP -->
 <section id="mapPanel" class="panel">
+
   <h2 class="section-title">แผนที่การนำทาง</h2>
+
   <div class="card">
-    <p>แตะบนแผนที่เพื่อเพิ่มหมุดสถานที่ หรือเลือกสถานที่ด้านล่างเพื่อเปิดเส้นทางนำทาง</p>
+
+    <div id="supabaseStatus" class="status">
+      กำลังเชื่อมต่อฐานข้อมูล...
+    </div>
+
+    <p>
+      แตะบนแผนที่เพื่อเลือกพิกัด
+      หรือเพิ่มสถานที่ด้วยตัวเอง
+    </p>
+
     <div id="map"></div>
-    <p class="map-note">แผนที่ใช้ OpenStreetMap ต้องเชื่อมต่ออินเทอร์เน็ต</p>
+
+    <p class="map-note">
+      แผนที่ใช้ OpenStreetMap ต้องเชื่อมต่ออินเทอร์เน็ต
+    </p>
+
     <div id="places"></div>
+
     <hr style="border:0;border-top:1px solid #eee9e1;margin:20px 0">
+
     <h3>เพิ่มสถานที่ด้วยตัวเอง</h3>
+
     <label for="placeName">ชื่อสถานที่</label>
     <input id="placeName" placeholder="ชื่อสถานที่">
+
     <label for="placeLat">ละติจูด</label>
     <input id="placeLat" type="number" step="any" placeholder="เช่น 17.9757">
+
     <label for="placeLng">ลองจิจูด</label>
     <input id="placeLng" type="number" step="any" placeholder="เช่น 102.6331">
-    <button class="primary" onclick="addCustomPlace()">+ เพิ่มตำแหน่งที่ตั้ง</button>
+
+    <button class="primary" id="addPlaceButton" onclick="addCustomPlace()">
+      + เพิ่มตำแหน่งที่ตั้ง
+    </button>
+
   </div>
 </section>
+
 </main>
 
 <footer>TRAVEL 2027 · YOUR JOURNEY, YOUR STORY</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
+/* =========================================
+   1. SUPABASE CONFIGURATION
+========================================= */
+
+const SUPABASE_URL = "https://hywwokybdusmgjrmaozh.supabase.co";
+
+// ใช้ Publishable Key สำหรับ Frontend เท่านั้น
+const SUPABASE_KEY = "sb_publishable_-6FZUqft8s7BBkDu1UazWw_wO8L4jQh";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+
+/* =========================================
+   2. LOCAL DATA
+========================================= */
+
 const KEY = "travel2027_luxury_data";
 
 const defaultTasks = [
@@ -280,158 +652,564 @@ const defaultDocs = [
   "สำเนาเอกสารสำคัญ"
 ];
 
-const defaultPlaces = [
-];
-
-function loadData(){
-  try{return JSON.parse(localStorage.getItem(KEY)) || {}}
-  catch(error){return {}}
+function loadData() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (error) {
+    console.error("Local data load failed:", error);
+    return {};
+  }
 }
+
 let data = loadData();
-data.tasks = data.tasks || defaultTasks.map((name,id)=>({id,name,done:false}));
-data.docs = data.docs || defaultDocs.map((name,id)=>({id,name,done:false}));
+
+data.tasks = data.tasks || defaultTasks.map((name,id) => ({
+  id,
+  name,
+  done:false
+}));
+
+data.docs = data.docs || defaultDocs.map((name,id) => ({
+  id,
+  name,
+  done:false
+}));
+
 data.expenses = data.expenses || [];
-data.places = data.places || defaultPlaces;
-data.target = data.target ?? 15000;
+data.places = data.places || [];
+data.target = data.target ?? 10000;
 
-function save(){
-  localStorage.setItem(KEY,JSON.stringify(data));
+
+/* =========================================
+   3. GLOBAL VARIABLES
+========================================= */
+
+let map = null;
+let markers = [];
+let placesChannel = null;
+
+let placesLoading = false;
+let placesReloadPending = false;
+
+
+/* =========================================
+   4. SUPABASE STATUS
+========================================= */
+
+function setSupabaseStatus(message, type = "") {
+  const el = document.getElementById("supabaseStatus");
+
+  if (!el) return;
+
+  el.textContent = message;
+  el.className = "status " + type;
+}
+
+
+/* =========================================
+   5. LOAD PLACES FROM SUPABASE
+========================================= */
+
+async function loadPlacesFromSupabase() {
+
+  if (placesLoading) {
+    placesReloadPending = true;
+    return;
+  }
+
+  placesLoading = true;
+
+  try {
+
+    do {
+
+      placesReloadPending = false;
+
+      const { data: places, error } = await supabaseClient
+        .from("places")
+        .select("id, name, lat, lng")
+        .order("id", { ascending:true });
+
+      if (error) {
+        throw error;
+      }
+
+      data.places = places || [];
+
+      console.log("Loaded places from Supabase:", data.places);
+
+      renderPlaces();
+
+      setSupabaseStatus(
+        "เชื่อมต่อฐานข้อมูลแล้ว · " + data.places.length + " สถานที่",
+        "online"
+      );
+
+    } while (placesReloadPending);
+
+  } catch (error) {
+
+    console.error("Load places failed:", error);
+
+    setSupabaseStatus("เชื่อมต่อฐานข้อมูลไม่สำเร็จ", "offline");
+
+    alert("ไม่สามารถโหลดสถานที่จาก Supabase ได้:\n" + error.message);
+
+  } finally {
+
+    placesLoading = false;
+
+  }
+}
+
+
+/* =========================================
+   6. REALTIME SUBSCRIPTION
+========================================= */
+
+function subscribePlacesRealtime() {
+
+  if (placesChannel) return;
+
+  placesChannel = supabaseClient
+    .channel("travel-2027-places")
+    .on(
+      "postgres_changes",
+      {
+        event:"*",
+        schema:"public",
+        table:"places"
+      },
+      async (payload) => {
+
+        console.log("Realtime update:", payload.eventType);
+
+        await loadPlacesFromSupabase();
+
+      }
+    )
+    .subscribe((status) => {
+
+      console.log("Realtime status:", status);
+
+      if (status === "SUBSCRIBED") {
+        setSupabaseStatus("Realtime พร้อมใช้งาน", "online");
+      }
+
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        setSupabaseStatus("Realtime มีปัญหา", "offline");
+      }
+
+    });
+}
+
+
+/* =========================================
+   7. SAVE LOCAL DATA
+========================================= */
+
+function save() {
+
+  localStorage.setItem(KEY, JSON.stringify(data));
+
   updateDashboard();
-}
-function money(n){
-  return "฿"+Number(n).toLocaleString("th-TH");
+
 }
 
-document.querySelectorAll("nav button").forEach(button=>{
-  button.addEventListener("click",()=>{
-    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+
+/* =========================================
+   8. COMMON FUNCTIONS
+========================================= */
+
+function money(number) {
+  return "฿" + Number(number).toLocaleString("th-TH");
+}
+
+
+/* =========================================
+   9. NAVIGATION
+========================================= */
+
+document.querySelectorAll("nav button").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll("nav button")
+      .forEach(b => b.classList.remove("active"));
+
+    document.querySelectorAll(".panel")
+      .forEach(p => p.classList.remove("active"));
+
     button.classList.add("active");
-    document.getElementById(button.dataset.tab).classList.add("active");
-    if(button.dataset.tab==="mapPanel"){
+
+    document.getElementById(button.dataset.tab)
+      .classList.add("active");
+
+    if (button.dataset.tab === "mapPanel") {
+
       initMap();
-      setTimeout(()=>map.invalidateSize(),100);
+
+      setTimeout(() => {
+        if (map) map.invalidateSize();
+      }, 100);
+
+      loadPlacesFromSupabase();
+
     }
+
   });
+
 });
 
-function renderTasks(){
-  const el=document.getElementById("checklistItems");
-  el.innerHTML="";
-  data.tasks.forEach(task=>{
-    const div=document.createElement("div");
-    div.className="item"+(task.done?" done":"");
-    const checkbox=document.createElement("input");
-    checkbox.type="checkbox";checkbox.checked=task.done;
-    checkbox.addEventListener("change",()=>{
-      task.done=checkbox.checked;save();renderTasks();
+
+/* =========================================
+   10. CHECKLIST
+========================================= */
+
+function renderTasks() {
+
+  const el = document.getElementById("checklistItems");
+
+  el.innerHTML = "";
+
+  data.tasks.forEach(task => {
+
+    const div = document.createElement("div");
+
+    div.className = "item" + (task.done ? " done" : "");
+
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.checked = task.done;
+
+    checkbox.addEventListener("change", () => {
+
+      task.done = checkbox.checked;
+
+      save();
+      renderTasks();
+
     });
-    const span=document.createElement("span");
-    span.textContent=task.name;
-    const del=document.createElement("button");
-    del.className="danger";del.textContent="×";
-    del.setAttribute("aria-label","ลบ "+task.name);
-    del.onclick=()=>{data.tasks=data.tasks.filter(t=>t.id!==task.id);save();renderTasks()};
-    div.append(checkbox,span,del);el.append(div);
-  });
-  updateDashboard();
-}
-function addTask(){
-  const input=document.getElementById("newTask");
-  const name=input.value.trim();
-  if(!name)return;
-  data.tasks.push({id:Date.now(),name,done:false});
-  input.value="";save();renderTasks();
-}
 
-function renderDocs(){
-  const el=document.getElementById("documentItems");el.innerHTML="";
-  data.docs.forEach(doc=>{
-    const div=document.createElement("div");
-    div.className="item"+(doc.done?" done":"");
-    const checkbox=document.createElement("input");
-    checkbox.type="checkbox";checkbox.checked=doc.done;
-    checkbox.onchange=()=>{doc.done=checkbox.checked;save();renderDocs()};
-    const span=document.createElement("span");span.textContent=doc.name;
-    div.append(checkbox,span);el.append(div);
-  });
-}
-function updateDashboard(){
-  const done=data.tasks.filter(t=>t.done).length;
-  const total=data.tasks.length;
-  const percent=total?Math.round(done/total*100):0;
-  document.getElementById("dashProgress").textContent=percent+"%";
-  document.getElementById("progressBar").style.width=percent+"%";
-  document.getElementById("progressText").textContent=done+" of "+total+" completed";
-  document.getElementById("dashBudget").textContent=money(data.target);
-  const totalExpense=data.expenses.reduce((sum,e)=>sum+e.amount,0);
-  document.getElementById("totalExpense").textContent=money(totalExpense);
-  document.getElementById("remaining").textContent=money(data.target-totalExpense);
-}
-function saveBudget(){
-  data.target=Math.max(0,Number(document.getElementById("budgetTarget").value)||0);
-  save();renderExpenses();
-}
-function addExpense(){
-  const name=document.getElementById("expenseName").value.trim();
-  const amount=Number(document.getElementById("expenseAmount").value);
-  const category=document.getElementById("expenseCategory").value;
-  if(!name||!Number.isFinite(amount)||amount<=0){
-    alert("กรุณากรอกรายการและจำนวนเงินให้ถูกต้อง");return;
-  }
-  data.expenses.push({id:Date.now(),name,amount,category});
-  document.getElementById("expenseName").value="";
-  document.getElementById("expenseAmount").value="";
-  save();renderExpenses();
-}
-function renderExpenses(){
-  document.getElementById("budgetTarget").value=data.target;
-  const el=document.getElementById("expenseList");el.innerHTML="";
-  data.expenses.forEach(expense=>{
-    const tr=document.createElement("tr");
-    const name=document.createElement("td");name.textContent=expense.name;
-    const category=document.createElement("td");category.textContent=expense.category;
-    const amount=document.createElement("td");amount.className="amount";amount.textContent=money(expense.amount);
-    const action=document.createElement("td");
-    const del=document.createElement("button");del.className="danger";del.textContent="ลบ";
-    del.onclick=()=>{
-      data.expenses=data.expenses.filter(e=>e.id!==expense.id);
-      save();renderExpenses();
+    const span = document.createElement("span");
+
+    span.textContent = task.name;
+
+    const del = document.createElement("button");
+
+    del.className = "danger";
+    del.textContent = "×";
+    del.setAttribute("aria-label", "ลบ " + task.name);
+
+    del.onclick = () => {
+
+      data.tasks = data.tasks.filter(t => t.id !== task.id);
+
+      save();
+      renderTasks();
+
     };
-    action.append(del);tr.append(name,category,amount,action);el.append(tr);
+
+    div.append(checkbox, span, del);
+
+    el.append(div);
+
   });
+
   updateDashboard();
+
 }
 
-// MAP
-let map=null;
-let markers=[];
-function initMap(){
-  if(map)return;
-  map=L.map("map").setView([17.975,102.63],12);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(map);
-  renderPlaces();
-  map.on("click",event=>{
-    document.getElementById("placeLat").value=event.latlng.lat.toFixed(6);
-    document.getElementById("placeLng").value=event.latlng.lng.toFixed(6);
-    document.getElementById("placeName").focus();
+
+function addTask() {
+
+  const input = document.getElementById("newTask");
+
+  const name = input.value.trim();
+
+  if (!name) {
+    alert("กรุณากรอกรายการ");
+    return;
+  }
+
+  data.tasks.push({
+    id:Date.now(),
+    name,
+    done:false
   });
+
+  input.value = "";
+
+  save();
+  renderTasks();
+
 }
 
-function renderPlaces(){
-  if(!map)return;
 
-  markers.forEach(marker=>map.removeLayer(marker));
-  markers=[];
+/* =========================================
+   11. DOCUMENTS
+========================================= */
 
-  const list=document.getElementById("places");
-  list.innerHTML="";
+function renderDocs() {
 
-  data.places.forEach((place,index)=>{
+  const el = document.getElementById("documentItems");
 
-    const marker=L.marker([place.lat,place.lng]).addTo(map);
+  el.innerHTML = "";
+
+  data.docs.forEach(doc => {
+
+    const div = document.createElement("div");
+
+    div.className = "item" + (doc.done ? " done" : "");
+
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.checked = doc.done;
+
+    checkbox.onchange = () => {
+
+      doc.done = checkbox.checked;
+
+      save();
+      renderDocs();
+
+    };
+
+    const span = document.createElement("span");
+
+    span.textContent = doc.name;
+
+    div.append(checkbox, span);
+
+    el.append(div);
+
+  });
+
+}
+
+
+/* =========================================
+   12. DASHBOARD
+========================================= */
+
+function updateDashboard() {
+
+  const done = data.tasks.filter(t => t.done).length;
+
+  const total = data.tasks.length;
+
+  const percent = total
+    ? Math.round(done / total * 100)
+    : 0;
+
+  document.getElementById("dashProgress").textContent =
+    percent + "%";
+
+  document.getElementById("progressBar").style.width =
+    percent + "%";
+
+  document.getElementById("progressText").textContent =
+    done + " of " + total + " completed";
+
+  document.getElementById("dashBudget").textContent =
+    money(data.target);
+
+  const totalExpense = data.expenses.reduce(
+    (sum, expense) => sum + expense.amount,
+    0
+  );
+
+  document.getElementById("totalExpense").textContent =
+    money(totalExpense);
+
+  document.getElementById("remaining").textContent =
+    money(data.target - totalExpense);
+
+}
+
+
+/* =========================================
+   13. BUDGET
+========================================= */
+
+function saveBudget() {
+
+  data.target = Math.max(
+    0,
+    Number(document.getElementById("budgetTarget").value) || 0
+  );
+
+  save();
+
+  renderExpenses();
+
+}
+
+
+function addExpense() {
+
+  const name = document.getElementById("expenseName").value.trim();
+
+  const amount = Number(
+    document.getElementById("expenseAmount").value
+  );
+
+  const category = document.getElementById("expenseCategory").value;
+
+  if (!name || !Number.isFinite(amount) || amount <= 0) {
+
+    alert("กรุณากรอกรายการและจำนวนเงินให้ถูกต้อง");
+
+    return;
+
+  }
+
+  data.expenses.push({
+    id:Date.now(),
+    name,
+    amount,
+    category
+  });
+
+  document.getElementById("expenseName").value = "";
+  document.getElementById("expenseAmount").value = "";
+
+  save();
+
+  renderExpenses();
+
+}
+
+
+function renderExpenses() {
+
+  document.getElementById("budgetTarget").value = data.target;
+
+  const el = document.getElementById("expenseList");
+
+  el.innerHTML = "";
+
+  data.expenses.forEach(expense => {
+
+    const tr = document.createElement("tr");
+
+    const name = document.createElement("td");
+    name.textContent = expense.name;
+
+    const category = document.createElement("td");
+    category.textContent = expense.category;
+
+    const amount = document.createElement("td");
+    amount.className = "amount";
+    amount.textContent = money(expense.amount);
+
+    const action = document.createElement("td");
+
+    const del = document.createElement("button");
+
+    del.className = "danger";
+    del.textContent = "ลบ";
+
+    del.onclick = () => {
+
+      data.expenses = data.expenses.filter(
+        e => e.id !== expense.id
+      );
+
+      save();
+
+      renderExpenses();
+
+    };
+
+    action.append(del);
+
+    tr.append(name, category, amount, action);
+
+    el.append(tr);
+
+  });
+
+  updateDashboard();
+
+}
+
+
+/* =========================================
+   14. MAP INITIALIZATION
+========================================= */
+
+function initMap() {
+
+  if (map) return;
+
+  map = L.map("map").setView([17.975,102.63], 12);
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }
+  ).addTo(map);
+
+  renderPlaces();
+
+  map.on("click", event => {
+
+    document.getElementById("placeLat").value =
+      event.latlng.lat.toFixed(6);
+
+    document.getElementById("placeLng").value =
+      event.latlng.lng.toFixed(6);
+
+    document.getElementById("placeName").focus();
+
+  });
+
+}
+
+
+/* =========================================
+   15. GOOGLE MAPS URL
+========================================= */
+
+function googleMapsUrl(place) {
+
+  return "https://www.google.com/maps/dir/?api=1&destination=" +
+    encodeURIComponent(place.lat + "," + place.lng);
+
+}
+
+
+/* =========================================
+   16. RENDER PLACES
+========================================= */
+
+function renderPlaces() {
+
+  if (!map) return;
+
+  markers.forEach(marker => map.removeLayer(marker));
+
+  markers = [];
+
+  const list = document.getElementById("places");
+
+  list.innerHTML = "";
+
+  data.places.forEach(place => {
+
+    const lat = Number(place.lat);
+    const lng = Number(place.lng);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return;
+    }
+
+    const marker = L.marker([lat,lng]).addTo(map);
 
     marker.bindPopup(`
       <b>${escapeHtml(place.name)}</b><br>
@@ -443,144 +1221,325 @@ function renderPlaces(){
 
     markers.push(marker);
 
-    const row=document.createElement("div");
-    row.className="item";
+    const row = document.createElement("div");
 
-    const name=document.createElement("span");
-    name.textContent=place.name;
+    row.className = "item";
 
-    const view=document.createElement("button");
-    view.className="secondary";
-    view.textContent="ดูแผนที่";
-    view.onclick=()=>{
-      map.setView([place.lat,place.lng],15);
+    const name = document.createElement("span");
+
+    name.textContent = place.name;
+
+    const view = document.createElement("button");
+
+    view.className = "secondary";
+    view.textContent = "ดูแผนที่";
+
+    view.onclick = () => {
+
+      map.setView([lat,lng], 15);
+
       marker.openPopup();
+
     };
 
-    const edit=document.createElement("button");
-    edit.className="secondary";
-    edit.textContent="แก้ไข";
-    edit.onclick=()=>editPlace(index);
+    const edit = document.createElement("button");
 
-    const nav=document.createElement("button");
-    nav.className="primary";
-    nav.textContent="นำทาง";
-    nav.onclick=()=>{
-      window.open(googleMapsUrl(place),"_blank","noopener");
+    edit.className = "secondary";
+    edit.textContent = "แก้ไข";
+
+    edit.onclick = () => editPlace(place);
+
+    const nav = document.createElement("button");
+
+    nav.className = "primary";
+    nav.textContent = "นำทาง";
+
+    nav.onclick = () => {
+
+      window.open(
+        googleMapsUrl(place),
+        "_blank",
+        "noopener"
+      );
+
     };
 
-    const del=document.createElement("button");
-    del.className="danger";
-    del.textContent="ลบ";
-    del.onclick=()=>deletePlace(index);
+    const del = document.createElement("button");
 
-    row.append(name,view,edit,nav,del);
+    del.className = "danger";
+    del.textContent = "ลบ";
+
+    del.onclick = () => deletePlace(place);
+
+    row.append(name, view, edit, nav, del);
+
     list.append(row);
+
   });
+
 }
-  function editPlace(index){
 
-  const place=data.places[index];
 
-  const name=prompt("แก้ไขชื่อสถานที่:",place.name);
-  if(name===null)return;
+/* =========================================
+   17. ADD PLACE TO SUPABASE
+========================================= */
 
-  const newName=name.trim();
-  if(!newName){
-    alert("กรุณากรอกชื่อสถานที่");
+async function addCustomPlace() {
+
+  const name = document.getElementById("placeName").value.trim();
+
+  const lat = Number(document.getElementById("placeLat").value);
+
+  const lng = Number(document.getElementById("placeLng").value);
+
+  if (
+    !name ||
+    document.getElementById("placeLat").value.trim() === "" ||
+    document.getElementById("placeLng").value.trim() === "" ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+
+    alert("กรุณากรอกชื่อสถานที่และพิกัดให้ถูกต้อง");
+
     return;
+
   }
 
-  const latInput=prompt("แก้ไข Latitude:",place.lat);
-  if(latInput===null)return;
+  const button = document.getElementById("addPlaceButton");
 
-  const lngInput=prompt("แก้ไข Longitude:",place.lng);
-  if(lngInput===null)return;
+  button.disabled = true;
 
-  const lat=Number(latInput);
-  const lng=Number(lngInput);
+  try {
 
-  if(!Number.isFinite(lat)||!Number.isFinite(lng)||
-     lat < -90||lat > 90||lng < -180||lng > 180){
-    alert("พิกัดไม่ถูกต้อง");
-    return;
+    const { error } = await supabaseClient
+      .from("places")
+      .insert([
+        {
+          name,
+          lat,
+          lng
+        }
+      ]);
+
+    if (error) throw error;
+
+    document.getElementById("placeName").value = "";
+    document.getElementById("placeLat").value = "";
+    document.getElementById("placeLng").value = "";
+
+    await loadPlacesFromSupabase();
+
+    alert("เพิ่มสถานที่เรียบร้อยแล้ว");
+
+  } catch (error) {
+
+    console.error("Add place failed:", error);
+
+    alert("เพิ่มสถานที่ไม่สำเร็จ:\n" + error.message);
+
+  } finally {
+
+    button.disabled = false;
+
   }
 
-  data.places[index]={
-    ...place,
-    name:newName,
-    lat,
-    lng
-  };
-
-  save();
-  renderPlaces();
-
-  alert("แก้ไขสถานที่เรียบร้อยแล้ว");
 }
-  
-function deletePlace(index){
 
-  const place=data.places[index];
 
-  const confirmDelete=confirm(
-    "ต้องการลบสถานที่ "+place.name+" ใช่หรือไม่?"
+/* =========================================
+   18. EDIT PLACE IN SUPABASE
+========================================= */
+
+async function editPlace(place) {
+
+  const newName = prompt(
+    "แก้ไขชื่อสถานที่",
+    place.name
   );
 
-  if(!confirmDelete)return;
+  if (newName === null) return;
 
-  data.places.splice(index,1);
+  const name = newName.trim();
 
-  save();
-  renderPlaces();
+  if (!name) {
 
-  alert("ลบสถานที่เรียบร้อยแล้ว");
-}
+    alert("กรุณากรอกชื่อสถานที่");
 
-function googleMapsUrl(place){
-  return "https://www.google.com/maps/dir/?api=1&destination="+
-    encodeURIComponent(place.lat+","+place.lng);
-}
-function addCustomPlace(){
-  const name=document.getElementById("placeName").value.trim();
-  const lat=Number(document.getElementById("placeLat").value);
-  const lng=Number(document.getElementById("placeLng").value);
-  if(!name||!Number.isFinite(lat)||!Number.isFinite(lng)||
-     lat < -90||lat > 90||lng < -180||lng > 180){
-    alert("กรุณากรอกชื่อสถานที่และพิกัดให้ถูกต้อง");return;
+    return;
+
   }
-  data.places.push({name,lat,lng,custom:true});
-  save();renderPlaces();
-  document.getElementById("placeName").value="";
-  document.getElementById("placeLat").value="";
-  document.getElementById("placeLng").value="";
-}
-function escapeHtml(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
+
+  const newLat = prompt(
+    "แก้ไขละติจูด",
+    place.lat
+  );
+
+  if (newLat === null) return;
+
+  const newLng = prompt(
+    "แก้ไขลองจิจูด",
+    place.lng
+  );
+
+  if (newLng === null) return;
+
+  const lat = Number(newLat);
+  const lng = Number(newLng);
+
+  if (
+    newLat.trim() === "" ||
+    newLng.trim() === "" ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+
+    alert("พิกัดไม่ถูกต้อง");
+
+    return;
+
+  }
+
+  try {
+
+    const { error } = await supabaseClient
+      .from("places")
+      .update({
+        name,
+        lat,
+        lng
+      })
+      .eq("id", place.id);
+
+    if (error) throw error;
+
+    await loadPlacesFromSupabase();
+
+    alert("แก้ไขสถานที่เรียบร้อยแล้ว");
+
+  } catch (error) {
+
+    console.error("Update place failed:", error);
+
+    alert("แก้ไขสถานที่ไม่สำเร็จ:\n" + error.message);
+
+  }
+
 }
 
-// INITIALIZE
+
+/* =========================================
+   19. DELETE PLACE FROM SUPABASE
+========================================= */
+
+async function deletePlace(place) {
+
+  const confirmDelete = confirm(
+    "ต้องการลบสถานที่ " + place.name + " ใช่หรือไม่?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+
+    const { error } = await supabaseClient
+      .from("places")
+      .delete()
+      .eq("id", place.id);
+
+    if (error) throw error;
+
+    await loadPlacesFromSupabase();
+
+    alert("ลบสถานที่เรียบร้อยแล้ว");
+
+  } catch (error) {
+
+    console.error("Delete place failed:", error);
+
+    alert("ลบสถานที่ไม่สำเร็จ:\n" + error.message);
+
+  }
+
+}
+
+
+/* =========================================
+   20. HTML ESCAPE
+========================================= */
+
+function escapeHtml(value) {
+
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+
+}
+
+
+/* =========================================
+   21. INITIALIZE APPLICATION
+========================================= */
+
 renderTasks();
 renderDocs();
 renderExpenses();
 updateDashboard();
+
+// โหลดข้อมูลแผนที่จาก Supabase
+loadPlacesFromSupabase();
+
+// เปิดใช้งาน Realtime
+subscribePlacesRealtime();
+
 </script>
-  
+
+
+<!-- =========================================
+     22. SERVICE WORKER / PWA
+========================================= -->
+
 <script>
 if ("serviceWorker" in navigator) {
+
   window.addEventListener("load", () => {
+
     navigator.serviceWorker.register("./service-worker.js")
+
       .then(registration => {
-        console.log("PWA Service Worker ready:", registration.scope);
+
+        console.log(
+          "PWA Service Worker ready:",
+          registration.scope
+        );
+
       })
+
       .catch(error => {
-        console.error("Service Worker error:", error);
+
+        console.error(
+          "Service Worker error:",
+          error
+        );
+
       });
+
   });
+
 }
 </script>
-  
+
 </body>
 </html>
