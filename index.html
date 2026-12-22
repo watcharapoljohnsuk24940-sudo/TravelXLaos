@@ -1189,61 +1189,340 @@ function updateDashboard() {
 
 
 /* =========================================
-   13. BUDGET
+   13. BUDGET - SUPABASE REALTIME
 ========================================= */
 
-function saveBudget() {
+// โหลดค่าใช้จ่ายและงบประมาณเป้าหมายจาก Supabase
+async function loadBudgetFromSupabase() {
 
-  data.target = Math.max(
-    0,
-    Number(document.getElementById("budgetTarget").value) || 0
-  );
+  if (budgetLoading) {
+    budgetReloadPending = true;
+    return;
+  }
 
-  save();
+  budgetLoading = true;
 
-  renderExpenses();
+  try {
+
+    do {
+
+      budgetReloadPending = false;
+
+      // โหลดรายการค่าใช้จ่าย
+      const { data: expenses, error: expenseError } =
+        await supabaseClient
+          .from("budget_expenses")
+          .select("id, name, amount, category")
+          .order("id", { ascending: true });
+
+      if (expenseError) throw expenseError;
+
+      // ถ้าฐานข้อมูลว่าง ให้นำข้อมูลเดิมจากเครื่องนี้ขึ้นไป
+      if (
+        (!expenses || expenses.length === 0) &&
+        data.expenses.length > 0
+      ) {
+
+        const oldExpenses = data.expenses.map(expense => ({
+          name: expense.name,
+          amount: Number(expense.amount),
+          category: expense.category || "อื่นๆ"
+        }));
+
+        const { error: insertError } = await supabaseClient
+          .from("budget_expenses")
+          .insert(oldExpenses);
+
+        if (insertError) throw insertError;
+
+        budgetReloadPending = true;
+        continue;
+      }
+
+      // โหลดงบประมาณเป้าหมาย
+      const { data: settings, error: settingsError } =
+        await supabaseClient
+          .from("budget_settings")
+          .select("id, target")
+          .eq("id", 1)
+          .maybeSingle();
+
+      if (settingsError) throw settingsError;
+
+      // ถ้ายังไม่มีค่า ให้สร้างค่าเริ่มต้น
+      if (!settings) {
+
+        const { error: insertSettingsError } =
+          await supabaseClient
+            .from("budget_settings")
+            .insert({
+              id: 1,
+              target: Number(data.target || 10000)
+            });
+
+        if (insertSettingsError) {
+          throw insertSettingsError;
+        }
+
+        budgetReloadPending = true;
+        continue;
+      }
+
+      // ใช้ข้อมูลจาก Supabase เป็นข้อมูลหลัก
+      data.expenses = (expenses || []).map(expense => ({
+        ...expense,
+        amount: Number(expense.amount)
+      }));
+
+      data.target = Number(settings.target);
+
+      save();
+      renderExpenses();
+
+      console.log("Budget loaded:", data);
+
+    } while (budgetReloadPending);
+
+  } catch (error) {
+
+    console.error("Budget load failed:", error);
+
+    alert(
+      "โหลดข้อมูลงบประมาณไม่สำเร็จ:\n" +
+      error.message
+    );
+
+  } finally {
+
+    budgetLoading = false;
+
+  }
+}
+
+
+// เปิด Realtime สำหรับ Budget
+function subscribeBudgetRealtime() {
+
+  if (budgetChannel) return;
+
+  budgetChannel = supabaseClient
+    .channel("travel-2027-budget")
+
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "budget_expenses"
+      },
+      async (payload) => {
+
+        console.log(
+          "Budget Expense Realtime:",
+          payload.eventType
+        );
+
+        await loadBudgetFromSupabase();
+
+      }
+    )
+
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "budget_settings"
+      },
+      async (payload) => {
+
+        console.log(
+          "Budget Settings Realtime:",
+          payload.eventType
+        );
+
+        await loadBudgetFromSupabase();
+
+      }
+    )
+
+    .subscribe((status) => {
+
+      console.log("Budget Realtime status:", status);
+
+    });
 
 }
 
 
-function addExpense() {
+// บันทึกงบประมาณเป้าหมาย
+async function saveBudget() {
 
-  const name = document.getElementById("expenseName").value.trim();
+  if (budgetSaving) return;
 
-  const amount = Number(
-    document.getElementById("expenseAmount").value
-  );
+  const input = document.getElementById("budgetTarget");
 
-  const category = document.getElementById("expenseCategory").value;
+  const target = Number(input.value);
 
-  if (!name || !Number.isFinite(amount) || amount <= 0) {
+  if (
+    input.value.trim() === "" ||
+    !Number.isFinite(target) ||
+    target < 0
+  ) {
+
+    alert("กรุณากรอกงบประมาณให้ถูกต้อง");
+
+    input.value = data.target;
+
+    return;
+  }
+
+  budgetSaving = true;
+  input.disabled = true;
+
+  try {
+
+    const { error } = await supabaseClient
+      .from("budget_settings")
+      .upsert(
+        {
+          id: 1,
+          target: target,
+          updated_at: new Date().toISOString()
+        },
+        {
+          onConflict: "id"
+        }
+      );
+
+    if (error) throw error;
+
+    data.target = target;
+
+    save();
+    renderExpenses();
+
+  } catch (error) {
+
+    console.error("Save budget target failed:", error);
+
+    alert(
+      "บันทึกงบประมาณเป้าหมายไม่สำเร็จ:\n" +
+      error.message
+    );
+
+    await loadBudgetFromSupabase();
+
+  } finally {
+
+    budgetSaving = false;
+    input.disabled = false;
+
+  }
+}
+
+
+// เพิ่มค่าใช้จ่าย
+async function addExpense() {
+
+  const nameInput = document.getElementById("expenseName");
+  const amountInput = document.getElementById("expenseAmount");
+  const categoryInput = document.getElementById("expenseCategory");
+
+  const name = nameInput.value.trim();
+  const amount = Number(amountInput.value);
+  const category = categoryInput.value;
+
+  if (
+    !name ||
+    amountInput.value.trim() === "" ||
+    !Number.isFinite(amount) ||
+    amount <= 0
+  ) {
 
     alert("กรุณากรอกรายการและจำนวนเงินให้ถูกต้อง");
 
     return;
-
   }
 
-  data.expenses.push({
-    id:Date.now(),
-    name,
-    amount,
-    category
-  });
+  const button = document.querySelector(
+    '#budget button[onclick="addExpense()"]'
+  );
 
-  document.getElementById("expenseName").value = "";
-  document.getElementById("expenseAmount").value = "";
+  if (button) button.disabled = true;
 
-  save();
+  try {
 
-  renderExpenses();
+    const { error } = await supabaseClient
+      .from("budget_expenses")
+      .insert([
+        {
+          name: name,
+          amount: amount,
+          category: category
+        }
+      ]);
 
+    if (error) throw error;
+
+    nameInput.value = "";
+    amountInput.value = "";
+
+    await loadBudgetFromSupabase();
+
+  } catch (error) {
+
+    console.error("Add expense failed:", error);
+
+    alert(
+      "เพิ่มค่าใช้จ่ายไม่สำเร็จ:\n" +
+      error.message
+    );
+
+  } finally {
+
+    if (button) button.disabled = false;
+
+  }
 }
 
 
+// ลบค่าใช้จ่าย
+async function deleteExpense(id, name) {
+
+  if (!confirm("ต้องการลบรายการ " + name + " ใช่หรือไม่?")) {
+    return;
+  }
+
+  try {
+
+    const { error } = await supabaseClient
+      .from("budget_expenses")
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+
+    await loadBudgetFromSupabase();
+
+  } catch (error) {
+
+    console.error("Delete expense failed:", error);
+
+    alert(
+      "ลบค่าใช้จ่ายไม่สำเร็จ:\n" +
+      error.message
+    );
+
+  }
+}
+
+
+// แสดงรายการค่าใช้จ่าย
 function renderExpenses() {
 
-  document.getElementById("budgetTarget").value = data.target;
+  document.getElementById("budgetTarget").value =
+    data.target;
 
   const el = document.getElementById("expenseList");
 
@@ -1257,7 +1536,7 @@ function renderExpenses() {
     name.textContent = expense.name;
 
     const category = document.createElement("td");
-    category.textContent = expense.category;
+    category.textContent = expense.category || "อื่นๆ";
 
     const amount = document.createElement("td");
     amount.className = "amount";
@@ -1271,15 +1550,7 @@ function renderExpenses() {
     del.textContent = "ลบ";
 
     del.onclick = () => {
-
-      data.expenses = data.expenses.filter(
-        e => e.id !== expense.id
-      );
-
-      save();
-
-      renderExpenses();
-
+      deleteExpense(expense.id, expense.name);
     };
 
     action.append(del);
@@ -1293,7 +1564,6 @@ function renderExpenses() {
   updateDashboard();
 
 }
-
 
 /* =========================================
    14. MAP INITIALIZATION
@@ -1656,19 +1926,17 @@ renderDocs();
 renderExpenses();
 updateDashboard();
 
-// โหลด Checklist จาก Supabase
+// Checklist
 loadTasksFromSupabase();
-
-// เปิด Realtime Checklist
 subscribeChecklistRealtime();
 
-// โหลดข้อมูลแผนที่จาก Supabase
+// Budget
+loadBudgetFromSupabase();
+subscribeBudgetRealtime();
+
+// Map
 loadPlacesFromSupabase();
-
-// เปิด Realtime Map
 subscribePlacesRealtime();
-
-</script>
 
 
 <!-- =========================================
