@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Travel 2027 | Luxury Travel Planner</title>
+<title>ทริปไปเที่ยวลาว 2027</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   
@@ -118,25 +118,25 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
 
 <!-- DASHBOARD -->
 <section id="dashboard" class="panel active">
-  <h2 class="section-title">Your Journey Overview</h2>
+  <h2 class="section-title">ภาพรวมการเดินทางของคุณ</h2>
   <div class="grid">
     <div class="card">
-      <small>TRAVEL DATES</small>
-      <div class="metric">28–31 <span style="font-size:16px">JUL</span></div>
+      <small>วันที่เดินทาง</small>
+      <div class="metric">17–20 <span style="font-size:16px">มีนาคม</span></div>
       <small>Wednesday – Saturday, 2027</small>
     </div>
     <div class="card">
-      <small>DESTINATION</small>
+      <small>ปลายทาง</small>
       <div class="metric">Vientiane</div>
-      <small>Laos 🇱🇦</small>
+      <small>ลาว</small>
     </div>
     <div class="card">
-      <small>TARGET BUDGET</small>
-      <div class="metric" id="dashBudget">฿15,000</div>
-      <small>Planned travel budget</small>
+      <small>งบประมาณเป้าหมาย</small>
+      <div class="metric" id="dashBudget">฿10,000</div>
+      <small>งบประมาณการเดินทางที่วางแผนไว้</small>
     </div>
     <div class="card">
-      <small>CHECKLIST COMPLETION</small>
+      <small>การตรวจสอบรายการให้เสร็จสมบูรณ์</small>
       <div class="metric" id="dashProgress">0%</div>
       <div class="progress"><div id="progressBar"></div></div>
       <small id="progressText">0 of 0 completed</small>
@@ -144,11 +144,11 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
   </div>
 
   <div class="card" style="margin-top:18px">
-    <h3 style="color:var(--navy)">Your Journey</h3>
+    <h3 style="color:var(--navy)">การเดินทางของคุณ</h3>
     <div class="row">
-      <div><small>DEPARTURE</small><p><b>Bangkok</b><br>28 July · 21:25</p></div>
-      <div><small>DESTINATION</small><p><b>Khamsavath Station</b><br>29 July · 09:05</p></div>
-      <div><small>RETURN</small><p><b>Bangkok</b><br>1 August · 07:20</p></div>
+      <div><small>การออกเดินทาง</small><p><b>กรุงเทพฯ</b><br>17 มีนาคม</p></div>
+      <div><small>ปลายทาง</small><p><b>Khamsavath Station</b><br>29 July</p></div>
+      <div><small>กลับ</small><p><b>กรุงเทพฯ</b><br>20 มีนาคม</p></div>
     </div>
     <p class="map-note">ตัวอย่างกำหนดการรถไฟ โปรดตรวจสอบตารางและเวลาเดินรถจริงก่อนจอง</p>
   </div>
@@ -156,7 +156,7 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
 
 <!-- CHECKLIST -->
 <section id="checklist" class="panel">
-  <h2 class="section-title">Travel Checklist</h2>
+  <h2 class="section-title">รายการตรวจสอบ</h2>
   <div class="card">
     <div class="row">
       <input id="newTask" placeholder="เพิ่มรายการที่ต้องเตรียม...">
@@ -168,28 +168,10 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
 
 <!-- ITINERARY -->
 <section id="itinerary" class="panel">
-  <h2 class="section-title">Travel Itinerary</h2>
+  <h2 class="section-title">กำหนดการเดินทาง</h2>
   <div class="day">
     <h3>DAY 01 · 28 JULY · DEPARTURE</h3>
     <p>21:25 — ออกเดินทางจากกรุงเทพฯ โดยรถไฟ</p>
-    <span class="tag">Overnight Train</span>
-  </div>
-  <div class="day">
-    <h3>DAY 02 · 29 JULY · ARRIVAL</h3>
-    <p>09:05 — ถึงสถานีคำสะหวาด</p>
-    <p>ช่วงบ่าย — <b>Patuxai</b> และ <b>Pha That Luang</b></p>
-    <p>ช่วงเย็น — เดินเล่นตลาดกลางคืนริมแม่น้ำโขง</p>
-  </div>
-  <div class="day">
-    <h3>DAY 03 · 30 JULY · EXPLORE</h3>
-    <p>ช่วงเช้า — Wat Si Saket และ Haw Phra Kaew</p>
-    <p>ช่วงบ่าย — Buddha Park</p>
-    <p>ช่วงเย็น — พักผ่อนและรับประทานอาหารในเมือง</p>
-  </div>
-  <div class="day">
-    <h3>DAY 04 · 31 JULY · RETURN</h3>
-    <p>ช่วงเช้า — รับประทานอาหารและเก็บสัมภาระ</p>
-    <p>18:25 — รถไฟออกจากเวียงจันทน์</p>
     <span class="tag">Overnight Train</span>
   </div>
   <div class="day">
@@ -201,10 +183,10 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
 
 <!-- BUDGET -->
 <section id="budget" class="panel">
-  <h2 class="section-title">Travel Budget</h2>
+  <h2 class="section-title">งบประมาณ</h2>
   <div class="grid">
     <div class="card">
-      <small>TARGET BUDGET (THB)</small>
+      <small>งบประมาณเป้าหมาย (บาท)</small>
       <input id="budgetTarget" type="number" value="15000" onchange="saveBudget()">
     </div>
     <div class="card">
@@ -213,7 +195,7 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
     </div>
     <div class="card">
       <small>REMAINING</small>
-      <div class="metric gold" id="remaining">฿15,000</div>
+      <div class="metric gold" id="remaining">฿10,000</div>
     </div>
   </div>
   <div class="card" style="margin-top:16px">
@@ -224,15 +206,15 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
       <div><label for="expenseAmount">จำนวนเงิน (บาท)</label><input id="expenseAmount" type="number" min="0" placeholder="0"></div>
       <div><label for="expenseCategory">หมวดหมู่</label>
         <select id="expenseCategory">
-          <option>Transport</option><option>Hotel</option><option>Food</option>
-          <option>Shopping</option><option>Activity</option><option>Other</option>
+          <option>ขนส่ง</option><option>โรงแรม</option><option>อาหาร</option>
+          <option>ช็อปปิ้ง/ร้านค้า</option><option>กิจกรรม</option><option>อื่นๆ</option>
         </select>
       </div>
     </div>
-    <button class="primary" onclick="addExpense()">+ Add Expense</button>
+    <button class="primary" onclick="addExpense()">+ เพิ่มค่าใช้จ่าย</button>
   </div>
   <div class="card" style="margin-top:16px;overflow:auto">
-    <h3>Expense History</h3>
+    <h3>ประวัติค่าใช้จ่าย</h3>
     <table>
       <thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>จำนวน</th><th></th></tr></thead>
       <tbody id="expenseList"></tbody>
@@ -242,7 +224,7 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
 
 <!-- DOCUMENTS -->
 <section id="documents" class="panel">
-  <h2 class="section-title">Travel Documents</h2>
+  <h2 class="section-title">เช็คลิสต์เอกสารที่ต้องเตรียม</h2>
   <div class="card">
     <p class="map-note">ทำเครื่องหมายเมื่อเตรียมเอกสารเรียบร้อยแล้ว ไม่ควรบันทึกเลขหนังสือเดินทางหรือข้อมูลลับลงในแอปนี้</p>
     <div id="documentItems"></div>
@@ -251,21 +233,21 @@ footer{text-align:center;padding:25px;color:#9299a5;font-size:12px}
 
 <!-- MAP -->
 <section id="mapPanel" class="panel">
-  <h2 class="section-title">Explore Vientiane</h2>
+  <h2 class="section-title">แผนที่การนำทาง</h2>
   <div class="card">
     <p>แตะบนแผนที่เพื่อเพิ่มหมุดสถานที่ หรือเลือกสถานที่ด้านล่างเพื่อเปิดเส้นทางนำทาง</p>
     <div id="map"></div>
     <p class="map-note">แผนที่ใช้ OpenStreetMap ต้องเชื่อมต่ออินเทอร์เน็ต</p>
     <div id="places"></div>
     <hr style="border:0;border-top:1px solid #eee9e1;margin:20px 0">
-    <h3>Add Your Own Place</h3>
+    <h3>เพิ่มสถานที่ด้วยตัวเอง</h3>
     <label for="placeName">ชื่อสถานที่</label>
     <input id="placeName" placeholder="ชื่อสถานที่">
-    <label for="placeLat">Latitude</label>
+    <label for="placeLat">ละติจูด</label>
     <input id="placeLat" type="number" step="any" placeholder="เช่น 17.9757">
-    <label for="placeLng">Longitude</label>
+    <label for="placeLng">ลองจิจูด</label>
     <input id="placeLng" type="number" step="any" placeholder="เช่น 102.6331">
-    <button class="primary" onclick="addCustomPlace()">Add Location</button>
+    <button class="primary" onclick="addCustomPlace()">+ เพิ่มตำแหน่งที่ตั้ง</button>
   </div>
 </section>
 </main>
@@ -278,7 +260,7 @@ const KEY = "travel2027_luxury_data";
 
 const defaultTasks = [
   "ตรวจสอบและจองตั๋วรถไฟ",
-  "จองโรงแรม Family Room",
+  "จองโรงแรม",
   "ตรวจสอบหนังสือเดินทาง",
   "เตรียมเสื้อผ้าและรองเท้า",
   "เตรียมยาประจำตัวและยาสามัญ",
@@ -299,12 +281,6 @@ const defaultDocs = [
 ];
 
 const defaultPlaces = [
-  {name:"Patuxai",lat:17.9757,lng:102.6331},
-  {name:"Pha That Luang",lat:17.9759,lng:102.6360},
-  {name:"Buddha Park",lat:17.9120,lng:102.7630},
-  {name:"Wat Si Saket",lat:17.9630,lng:102.6125},
-  {name:"Haw Phra Kaew",lat:17.9625,lng:102.6120},
-  {name:"Mekong Night Market",lat:17.9650,lng:102.5990}
 ];
 
 function loadData(){
